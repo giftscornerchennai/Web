@@ -1,0 +1,126 @@
+# Admin panel (Milestone 4)
+
+## Prerequisites
+
+1. Milestone 3 catalogue tables applied in Mumbai Supabase.
+2. Milestone 4 RLS migration applied (see below).
+3. Supabase Auth **Email** provider enabled.
+4. Local admin host: `http://admin.localhost:3000` (`NEXT_PUBLIC_ADMIN_URL`).
+
+## Milestone 4 RLS (manual)
+
+Run in **Supabase SQL Editor**:
+
+`supabase/migrations/20260315000000_milestone4_admin_rls.sql`
+
+This adds `is_app_admin()` reading **trusted** `app_metadata.role = 'admin'` and grants **authenticated admins** full CRUD on catalogue tables. Public `m3_*` read policies are unchanged.
+
+## Create the first admin user
+
+**No self-registration.** Prefer the Supabase Dashboard:
+
+1. **Authentication → Users → Add user** — email + password.
+2. Open the user row (click email) → **App metadata** (not User metadata) → set JSON:
+
+```json
+{ "role": "admin" }
+```
+
+3. Save. User metadata must **not** be used for admin checks (users can edit it).
+
+### Dashboard won’t let you edit users or JSON?
+
+Common causes:
+
+- **Organization role** — you need **Owner** or **Admin** on the Supabase org/project (not Viewer).
+- **Wrong panel** — use **Authentication → Users**, not Table Editor.
+- **Metadata field** — look for **App metadata** on the user detail view; some layouts hide it behind **View user** / the **⋯** menu.
+- **SQL `UPDATE auth.users`** — usually **permission denied** in SQL Editor; do not use that path.
+
+**CLI bootstrap (local only, uses secret key):**
+
+1. In `.env.local`, add the **secret** key (server only):  
+   `SUPABASE_SECRET_KEY=` or `SUPABASE_SERVICE_ROLE_KEY=`  
+   (Dashboard → **Project Settings → API** — the **secret** / service role key, not the publishable key.)
+2. Promote an existing user:
+
+```bash
+npm run admin:promote -- your@email.com
+```
+
+3. Or create a new confirmed admin (add `ADMIN_BOOTSTRAP_PASSWORD=...` to `.env.local`, min 8 chars):
+
+```bash
+node scripts/promote-admin.mjs --create your@email.com
+```
+
+4. Sign out in the browser (or private window), then sign in at `http://admin.localhost:3000/login`.
+
+Never commit `.env.local` or run this script in CI with production keys checked into the repo.
+
+## Sign in
+
+1. `npm run dev`
+2. Open `http://admin.localhost:3000/login`
+3. Sign in with the admin user.
+
+Non-admin users are signed out and see “unauthorized”.
+
+## Troubleshooting (admin not working)
+
+### 1. Supabase not reachable
+
+```bash
+node scripts/verify-supabase.mjs
+```
+
+or open `GET /api/supabase/health` on the customer site.
+
+If DNS or Auth health fails:
+
+- Supabase Dashboard → **Project Settings → General** — confirm the project is **not paused**.
+- Copy the exact **Project URL** from **Settings → API** into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL`.
+- Restart `npm run dev`.
+
+### 2. Login works but CRUD fails (RLS)
+
+Run in **SQL Editor** (Mumbai project):
+
+`supabase/sql_editor/repair_admin_portal.sql`
+
+This recreates `is_app_admin()` and admin policies on catalogue tables (and hero banners if present).
+
+### 3. “Unauthorized” after sign-in
+
+Your Auth user needs **App metadata** (not User metadata):
+
+```json
+{ "role": "admin" }
+```
+
+Or locally: `npm run admin:promote -- your@email.com` (requires secret key in `.env.local`).
+
+## Environment variables
+
+| Variable | Where | Purpose |
+|----------|--------|---------|
+| `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `.env.local` | Browser + server session client |
+| `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY` | `.env.local` | **Server only** — optional bootstrap; admin UI uses session + RLS |
+| `NEXT_PUBLIC_ADMIN_URL` | `.env.local` | Admin host |
+| `IMAGEKIT_PUBLIC_KEY` | `.env.local` | ImageKit (public) |
+| `IMAGEKIT_PRIVATE_KEY` | `.env.local` | **Server only** — uploads |
+| `IMAGEKIT_URL_ENDPOINT` | `.env.local` | CDN base URL |
+
+Image uploads show a setup banner when ImageKit vars are missing; products/categories still work.
+
+## Schema notes
+
+- **Tags:** not in M3 schema; use **Product type** (`product_type`) for grouping labels.
+- **Publish:** `products.is_published`; categories use `is_active` for storefront visibility.
+- **Pricing:** quantity tiers only (no `base_price` column).
+
+## Security
+
+- Admin role is read from JWT `app_metadata` in middleware and server actions.
+- Never put `IMAGEKIT_PRIVATE_KEY` or Supabase secret keys in `NEXT_PUBLIC_*`.

@@ -1,0 +1,50 @@
+/**
+ * Canonical public origin for SEO (sitemap, metadataBase, JSON-LD).
+ * Prefer NEXT_PUBLIC_SITE_URL when the production domain is known.
+ * Falls back to NEXT_PUBLIC_CUSTOMER_URL for local / staging.
+ */
+export function getCanonicalSiteUrl(): string {
+  const fromSite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (fromSite) return stripTrailingSlash(fromSite);
+
+  const fromCustomer = process.env.NEXT_PUBLIC_CUSTOMER_URL?.trim();
+  if (fromCustomer) return stripTrailingSlash(fromCustomer);
+
+  return "http://localhost:3000";
+}
+
+function stripTrailingSlash(url: string): string {
+  return url.replace(/\/+$/, "");
+}
+
+export function absoluteUrl(pathname: string): string {
+  const base = getCanonicalSiteUrl();
+  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return `${base}${path}`;
+}
+
+/** True when the canonical origin is not localhost (suitable for prod-style canonical tags). */
+export function isNonLocalCanonicalOrigin(): boolean {
+  try {
+    const host = new URL(getCanonicalSiteUrl()).hostname.toLowerCase();
+    return host !== "localhost" && host !== "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
+export function warnSeoSiteUrlConfiguration(): void {
+  if (process.env.NEXT_PUBLIC_SITE_URL?.trim()) return;
+  const message =
+    "[SEO] NEXT_PUBLIC_SITE_URL is not set. Canonical tags are omitted on localhost; sitemap and metadataBase use NEXT_PUBLIC_CUSTOMER_URL until you set the live domain.";
+  if (process.env.NODE_ENV === "production") {
+    console.warn(message);
+  } else {
+    console.info(message);
+  }
+}
+
+/** @deprecated Use warnSeoSiteUrlConfiguration */
+export function warnMissingSiteUrlInProduction(): void {
+  warnSeoSiteUrlConfiguration();
+}

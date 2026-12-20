@@ -58,6 +58,8 @@ async function enrichProductListItems(
     const start = startingUnitPriceFromTiers(productTiers);
     return mapProductListItem(row, {
       primaryImageUrl: primary?.image_url,
+      imageFocalX: primary?.focal_x ?? 50,
+      imageFocalY: primary?.focal_y ?? 50,
       startingUnitPrice: start?.price ?? null,
       currency: start?.currency ?? "INR",
     });

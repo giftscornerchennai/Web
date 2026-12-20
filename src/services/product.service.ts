@@ -40,6 +40,8 @@ export async function getCatalogProducts(): Promise<ProductListItem[]> {
     items.push(
       mapProductListItem(row, {
         primaryImageUrl: primary?.image_url,
+        imageFocalX: primary?.focal_x ?? 50,
+        imageFocalY: primary?.focal_y ?? 50,
         startingUnitPrice: start?.price ?? null,
         currency: start?.currency ?? "INR",
       }),

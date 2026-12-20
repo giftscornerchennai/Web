@@ -8,9 +8,10 @@ import { buildProductMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/json-ld";
 import { ProductGrid } from "@/components/customer/ProductGrid";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { getCachedStorefrontProductDetail } from "@/lib/catalog/cached-product-detail";
+import { allProductsLabel } from "@/config/site";
 import {
   getStorefrontProductCategories,
-  getStorefrontProductDetail,
   getStorefrontRelatedProducts,
 } from "@/services/storefront.service";
 
@@ -20,7 +21,7 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getStorefrontProductDetail(slug);
+  const product = await getCachedStorefrontProductDetail(slug);
   if (!product) return { title: "Product", robots: { index: false } };
 
   const primary = product.images?.find((i) => i.isPrimary) ?? product.images?.[0];
@@ -33,9 +34,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-export default async function ProductPage({ params }: PageProps) {
+export default async function ProductDetailRoute({ params }: PageProps) {
   const { slug } = await params;
-  const product = await getStorefrontProductDetail(slug);
+  const product = await getCachedStorefrontProductDetail(slug);
   if (!product) notFound();
 
   const categories = await getStorefrontProductCategories(product.id);
@@ -48,7 +49,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
-    { label: "Shop", href: "/shop" },
+    { label: allProductsLabel, href: "/shop" },
     ...(primaryCategory
       ? [{ label: primaryCategory.name, href: `/category/${primaryCategory.slug}` }]
       : []),
@@ -57,7 +58,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   const breadcrumbSchema = breadcrumbJsonLd([
     { name: "Home", path: "/" },
-    { name: "Shop", path: "/shop" },
+    { name: allProductsLabel, path: "/shop" },
     ...(primaryCategory
       ? [{ name: primaryCategory.name, path: `/category/${primaryCategory.slug}` }]
       : []),
@@ -80,7 +81,10 @@ export default async function ProductPage({ params }: PageProps) {
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
       <Container className="pb-10 sm:pb-12">
-        <ProductDetailClient product={product} />
+        <ProductDetailClient
+          product={product}
+          categoryLabel={primaryCategory?.name}
+        />
       </Container>
       {related.length > 0 ? (
         <Container as="section" className="border-t border-brand-border pb-12 pt-10">

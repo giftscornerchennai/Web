@@ -29,6 +29,7 @@ export type Product = {
   availabilityStatus: AvailabilityStatus;
   isFeatured: boolean;
   displayOrder: number;
+  mrpPerPiece: number | null;
   categoryIds?: string[];
   images?: ProductImage[];
   pricingTiers?: PricingTier[];
@@ -41,6 +42,8 @@ export type ProductImage = {
   altText: string | null;
   isPrimary: boolean;
   displayOrder: number;
+  focalX: number;
+  focalY: number;
 };
 
 export type PricingTier = {
@@ -65,8 +68,11 @@ export type ProductListItem = {
   slug: string;
   shortDescription: string | null;
   imageUrl: string | null;
+  imageFocalX: number;
+  imageFocalY: number;
   minimumOrderQuantity: number;
   startingUnitPrice: number | null;
+  mrpPerPiece: number | null;
   currency: string;
   allowsCustomisation: boolean;
   createdAt: string;

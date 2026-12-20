@@ -13,6 +13,10 @@ type ProductListFiltersProps = {
 export function ProductListFilters({ categories }: ProductListFiltersProps) {
   const router = useRouter();
   const params = useSearchParams();
+  const categoryId = params.get("categoryId") ?? "";
+  const addProductHref = categoryId
+    ? `/products/new?categoryId=${encodeURIComponent(categoryId)}`
+    : "/products/new";
 
   function apply(formData: FormData) {
     const next = new URLSearchParams();
@@ -80,7 +84,7 @@ export function ProductListFilters({ categories }: ProductListFiltersProps) {
             Reset
           </Button>
         </Link>
-        <Link href="/products/new" className="ml-auto">
+        <Link href={addProductHref} className="ml-auto">
           <Button type="button">Add product</Button>
         </Link>
       </div>

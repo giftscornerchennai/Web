@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { isAppError } from "@/lib/errors";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { isAppError, isProductMrpSchemaError, PRODUCT_MRP_MIGRATION_MESSAGE } from "@/lib/errors";
+import { pickPostCreateCategoryId } from "@/lib/admin/post-create-category";
 import {
   adminCreateProduct,
   adminDeleteProduct,
@@ -37,6 +38,7 @@ function productFromForm(formData: FormData) {
     isFeatured: formData.get("isFeatured") === "on",
     displayOrder: formData.get("displayOrder"),
     categoryIds: parseCategoryIds(formData),
+    mrp: formData.get("mrp"),
   });
 }
 
@@ -51,15 +53,36 @@ export async function saveProductAction(
       await adminUpdateProduct(id, parsed);
       revalidatePath("/products");
       revalidatePath(`/products/${id}/edit`);
+      revalidatePath("/");
+      revalidatePath("/shop");
       return { success: true };
     }
     const created = await adminCreateProduct(parsed);
     revalidatePath("/products");
-    redirect(`/products/${created.id}/edit?created=1`);
+    revalidatePath("/");
+    revalidatePath("/shop");
+    const contextCategoryId = String(formData.get("contextCategoryId") ?? "").trim();
+    const categoryIds = parsed.categoryIds ?? [];
+    const redirectCategoryId = pickPostCreateCategoryId(contextCategoryId, categoryIds);
+    const query = new URLSearchParams({ created: "1" });
+    if (redirectCategoryId) query.set("categoryId", redirectCategoryId);
+    redirect(`/products/${created.id}/edit?${query.toString()}`);
   } catch (error) {
-    if (isAppError(error)) return { error: error.message };
-    if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
-    if (error instanceof Error) return { error: error.message };
+    unstable_rethrow(error);
+    if (isAppError(error)) {
+      return {
+        error: isProductMrpSchemaError(error)
+          ? PRODUCT_MRP_MIGRATION_MESSAGE
+          : error.message,
+      };
+    }
+    if (error instanceof Error) {
+      return {
+        error: isProductMrpSchemaError(error)
+          ? PRODUCT_MRP_MIGRATION_MESSAGE
+          : error.message,
+      };
+    }
     return { error: "Could not save product." };
   }
 }
@@ -75,8 +98,8 @@ export async function deleteProductAction(
     revalidatePath("/");
     redirect("/products");
   } catch (error) {
+    unstable_rethrow(error);
     if (isAppError(error)) return { error: error.message };
-    if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
     if (error instanceof Error) return { error: error.message };
     return { error: "Could not delete product." };
   }

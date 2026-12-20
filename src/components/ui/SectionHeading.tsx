@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { PageTitleBar } from "@/components/ui/PageTitleBar";
 
 type SectionHeadingProps = {
   title: string;
@@ -7,6 +8,8 @@ type SectionHeadingProps = {
   as?: "h1" | "h2" | "h3";
   id?: string;
   action?: ReactNode;
+  backHref?: string;
+  backLabel?: string;
   className?: string;
 };
 
@@ -16,8 +19,25 @@ export function SectionHeading({
   as: Heading = "h2",
   id,
   action,
+  backHref,
+  backLabel,
   className = "",
 }: SectionHeadingProps) {
+  if (backHref && backLabel) {
+    return (
+      <PageTitleBar
+        title={title}
+        description={description}
+        backHref={backHref}
+        backLabel={backLabel}
+        as={Heading}
+        id={id}
+        action={action}
+        className={className}
+      />
+    );
+  }
+
   return (
     <div
       className={cn(

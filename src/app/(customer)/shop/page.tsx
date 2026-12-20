@@ -9,10 +9,11 @@ import { Pagination } from "@/components/customer/Pagination";
 import { ShopLoading } from "@/components/customer/ShopLoading";
 import { getStorefrontProductList, type StorefrontListParams } from "@/services/storefront.service";
 
+import { allProductsLabel } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Shop return gifts in Chennai",
+  title: `${allProductsLabel} — return gifts in Chennai`,
   description:
     "Browse wedding, baby shower, birthday and pooja return gifts. Customised bulk favours with clear MOQs.",
   pathname: "/shop",
@@ -87,7 +88,7 @@ export default function ShopPage(props: PageProps) {
     <main id="main-content">
       <Container className="py-10 sm:py-12">
         <SectionHeading
-          title="Shop"
+          title={allProductsLabel}
           description="Published return gifts—prices shown per piece where tiers are configured."
         />
         <Suspense fallback={<ShopLoading />}>

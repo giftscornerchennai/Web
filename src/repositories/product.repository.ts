@@ -1,9 +1,59 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { PostgrestError } from "@supabase/supabase-js";
 import type { ProductRow } from "@/types/database";
-import { mapSupabaseError } from "@/lib/errors";
+import { isProductMrpSchemaError, mapSupabaseError } from "@/lib/errors";
 
-export const PRODUCT_COLUMNS =
+const PRODUCT_COLUMNS_LEGACY =
   "id, name, slug, sku, short_description, description, material, product_type, dimensions, weight, minimum_order_quantity, allows_customisation, customisation_details, processing_days, availability_status, is_published, is_featured, display_order, created_at, updated_at";
+
+const PRODUCT_COLUMNS_WITH_MRP = `${PRODUCT_COLUMNS_LEGACY.replace(", created_at", ", mrp, created_at")}`;
+
+/** Full column list (includes `mrp` when migration is applied). */
+export const PRODUCT_COLUMNS = PRODUCT_COLUMNS_WITH_MRP;
+
+type DbResult = { data: unknown; error: PostgrestError | null };
+
+function normalizeProduct(
+  row: Omit<ProductRow, "mrp"> & Partial<Pick<ProductRow, "mrp">>,
+): ProductRow {
+  return {
+    ...row,
+    mrp: row.mrp != null ? Number(row.mrp) : null,
+  };
+}
+
+function normalizeProductList(data: unknown): ProductRow[] {
+  if (!data) return [];
+  return (data as Omit<ProductRow, "mrp">[]).map((row) => normalizeProduct(row));
+}
+
+function stripMrpFromRow<T extends { mrp?: unknown }>(row: T): Omit<T, "mrp"> {
+  const rest = { ...row };
+  delete rest.mrp;
+  return rest;
+}
+
+function stripMrpFromPatch(patch: Partial<ProductRow>): Partial<ProductRow> {
+  const rest = { ...patch };
+  delete rest.mrp;
+  return rest;
+}
+
+async function withMrpSelectFallback<T>(
+  run: (columns: string) => Promise<DbResult>,
+  map: (data: unknown) => T,
+): Promise<T> {
+  const withMrp = await run(PRODUCT_COLUMNS_WITH_MRP);
+  if (!withMrp.error) return map(withMrp.data);
+
+  if (isProductMrpSchemaError(withMrp.error)) {
+    const legacy = await run(PRODUCT_COLUMNS_LEGACY);
+    if (legacy.error) throw mapSupabaseError(legacy.error);
+    return map(legacy.data);
+  }
+
+  throw mapSupabaseError(withMrp.error);
+}
 
 export type StorefrontProductListOptions = {
   search?: string;
@@ -30,35 +80,38 @@ export async function listPublishedProductsForStorefront(
   supabase: SupabaseClient,
   options: StorefrontProductListOptions = {},
 ): Promise<ProductRow[]> {
-  let query = supabase.from("products").select(PRODUCT_COLUMNS).eq("is_published", true);
+  return withMrpSelectFallback(
+    async (columns) => {
+      let query = supabase.from("products").select(columns).eq("is_published", true);
 
-  if (options.featuredOnly) query = query.eq("is_featured", true);
-  if (options.search?.trim()) {
-    const q = options.search.trim().replace(/%/g, "");
-    const pattern = `%${q}%`;
-    query = query.ilike("name", pattern);
-  }
-  if (options.productIds !== undefined) {
-    if (options.productIds.length === 0) return [];
-    query = query.in("id", options.productIds);
-  }
+      if (options.featuredOnly) query = query.eq("is_featured", true);
+      if (options.search?.trim()) {
+        const q = options.search.trim().replace(/%/g, "");
+        const pattern = `%${q}%`;
+        query = query.ilike("name", pattern);
+      }
+      if (options.productIds !== undefined) {
+        if (options.productIds.length === 0) return { data: [], error: null };
+        query = query.in("id", options.productIds);
+      }
 
-  if (options.sort === "newest") {
-    query = query.order("created_at", { ascending: false });
-  } else {
-    query = query
-      .order("display_order", { ascending: true })
-      .order("created_at", { ascending: false });
-  }
+      if (options.sort === "newest") {
+        query = query.order("created_at", { ascending: false });
+      } else {
+        query = query
+          .order("display_order", { ascending: true })
+          .order("created_at", { ascending: false });
+      }
 
-  if (typeof options.limit === "number") {
-    const from = options.offset ?? 0;
-    query = query.range(from, from + options.limit - 1);
-  }
+      if (typeof options.limit === "number") {
+        const from = options.offset ?? 0;
+        query = query.range(from, from + options.limit - 1);
+      }
 
-  const { data, error } = await query;
-  if (error) throw mapSupabaseError(error);
-  return (data as ProductRow[]) ?? [];
+      return query;
+    },
+    (data) => normalizeProductList(data),
+  );
 }
 
 export async function countPublishedProducts(
@@ -89,21 +142,23 @@ export async function listAdminProducts(
   supabase: SupabaseClient,
   options: AdminProductListOptions = {},
 ): Promise<ProductRow[]> {
-  let query = supabase.from("products").select(PRODUCT_COLUMNS);
+  let rows = await withMrpSelectFallback(
+    async (columns) => {
+      let query = supabase.from("products").select(columns);
 
-  if (options.published === "published") query = query.eq("is_published", true);
-  if (options.published === "draft") query = query.eq("is_published", false);
-  if (options.search?.trim()) {
-    const q = options.search.trim().replace(/%/g, "");
-    const pattern = `%${q}%`;
-    query = query.or(`name.ilike.${pattern},slug.ilike.${pattern},sku.ilike.${pattern}`);
-  }
+      if (options.published === "published") query = query.eq("is_published", true);
+      if (options.published === "draft") query = query.eq("is_published", false);
+      if (options.search?.trim()) {
+        const q = options.search.trim().replace(/%/g, "");
+        const pattern = `%${q}%`;
+        query = query.or(`name.ilike.${pattern},slug.ilike.${pattern},sku.ilike.${pattern}`);
+      }
 
-  query = query.order("updated_at", { ascending: false });
-
-  const { data, error } = await query;
-  if (error) throw mapSupabaseError(error);
-  let rows = (data as ProductRow[]) ?? [];
+      query = query.order("updated_at", { ascending: false });
+      return query;
+    },
+    (data) => normalizeProductList(data),
+  );
 
   if (options.categoryId) {
     const { data: links, error: linkError } = await supabase
@@ -122,43 +177,53 @@ export async function getPublishedProductBySlug(
   supabase: SupabaseClient,
   slug: string,
 ): Promise<ProductRow | null> {
-  const { data, error } = await supabase
-    .from("products")
-    .select(PRODUCT_COLUMNS)
-    .eq("slug", slug)
-    .eq("is_published", true)
-    .maybeSingle();
-
-  if (error) throw mapSupabaseError(error);
-  return data as ProductRow | null;
+  return withMrpSelectFallback(
+    (columns) =>
+      supabase
+        .from("products")
+        .select(columns)
+        .eq("slug", slug)
+        .eq("is_published", true)
+        .maybeSingle(),
+    (data) => (data ? normalizeProduct(data as Omit<ProductRow, "mrp">) : null),
+  );
 }
 
 export async function getProductById(
   supabase: SupabaseClient,
   id: string,
 ): Promise<ProductRow | null> {
-  const { data, error } = await supabase
-    .from("products")
-    .select(PRODUCT_COLUMNS)
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error) throw mapSupabaseError(error);
-  return data as ProductRow | null;
+  return withMrpSelectFallback(
+    (columns) => supabase.from("products").select(columns).eq("id", id).maybeSingle(),
+    (data) => (data ? normalizeProduct(data as Omit<ProductRow, "mrp">) : null),
+  );
 }
 
 export async function insertProduct(
   supabase: SupabaseClient,
   row: Omit<ProductRow, "id" | "created_at" | "updated_at">,
 ): Promise<ProductRow> {
-  const { data, error } = await supabase
+  const withMrp = await supabase
     .from("products")
     .insert(row)
-    .select(PRODUCT_COLUMNS)
+    .select(PRODUCT_COLUMNS_WITH_MRP)
     .single();
 
-  if (error) throw mapSupabaseError(error);
-  return data as ProductRow;
+  if (!withMrp.error) {
+    return normalizeProduct(withMrp.data as Omit<ProductRow, "mrp">);
+  }
+
+  if (isProductMrpSchemaError(withMrp.error)) {
+    const legacy = await supabase
+      .from("products")
+      .insert(stripMrpFromRow(row))
+      .select(PRODUCT_COLUMNS_LEGACY)
+      .single();
+    if (legacy.error) throw mapSupabaseError(legacy.error);
+    return normalizeProduct(legacy.data as Omit<ProductRow, "mrp">);
+  }
+
+  throw mapSupabaseError(withMrp.error);
 }
 
 export async function updateProduct(
@@ -166,15 +231,29 @@ export async function updateProduct(
   id: string,
   patch: Partial<Omit<ProductRow, "id" | "created_at" | "updated_at">>,
 ): Promise<ProductRow> {
-  const { data, error } = await supabase
+  const withMrp = await supabase
     .from("products")
     .update(patch)
     .eq("id", id)
-    .select(PRODUCT_COLUMNS)
+    .select(PRODUCT_COLUMNS_WITH_MRP)
     .single();
 
-  if (error) throw mapSupabaseError(error);
-  return data as ProductRow;
+  if (!withMrp.error) {
+    return normalizeProduct(withMrp.data as Omit<ProductRow, "mrp">);
+  }
+
+  if (isProductMrpSchemaError(withMrp.error)) {
+    const legacy = await supabase
+      .from("products")
+      .update(stripMrpFromPatch(patch))
+      .eq("id", id)
+      .select(PRODUCT_COLUMNS_LEGACY)
+      .single();
+    if (legacy.error) throw mapSupabaseError(legacy.error);
+    return normalizeProduct(legacy.data as Omit<ProductRow, "mrp">);
+  }
+
+  throw mapSupabaseError(withMrp.error);
 }
 
 export async function deleteProduct(
@@ -195,4 +274,11 @@ export async function countProducts(
   const { count, error } = await query;
   if (error) throw mapSupabaseError(error);
   return count ?? 0;
+}
+
+/** Whether `products.mrp` exists (migration applied + schema cache current). */
+export async function productMrpColumnAvailable(supabase: SupabaseClient): Promise<boolean> {
+  const { error } = await supabase.from("products").select("mrp").limit(1);
+  if (!error) return true;
+  return !isProductMrpSchemaError(error);
 }

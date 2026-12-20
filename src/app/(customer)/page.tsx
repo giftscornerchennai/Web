@@ -3,17 +3,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HomeHeroSection } from "@/components/customer/HomeHeroSection";
-import { HomeSeoIntro } from "@/components/customer/HomeSeoIntro";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { seoConfig } from "@/lib/seo/config";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { CategoryCard } from "@/components/customer/CategoryCard";
 import { ProductGrid } from "@/components/customer/ProductGrid";
-import {
-  getFeaturedProductsSafe,
-  getRecentProductsSafe,
-  getStorefrontCategoriesSafe,
-} from "@/services/storefront.service";
+import { getFeaturedProductsSafe, getRecentProductsSafe } from "@/services/storefront.service";
 
 export const metadata: Metadata = buildPageMetadata({
   title: seoConfig.homeTitle,
@@ -23,35 +17,15 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const [categories, featured, recent] = await Promise.all([
-    getStorefrontCategoriesSafe(),
+  const [featured, recent] = await Promise.all([
     getFeaturedProductsSafe(),
     getRecentProductsSafe(),
   ]);
 
   return (
     <main id="main-content">
+      <h1 className="sr-only">{seoConfig.homeTitle}</h1>
       <HomeHeroSection />
-      <HomeSeoIntro categories={categories} />
-
-      <Container as="section" className="py-14 sm:py-16" aria-labelledby="categories-heading">
-        <SectionHeading
-          id="categories-heading"
-          title="Shop by category"
-          description="Explore return-gift ideas curated for weddings, birthdays, and more."
-        />
-        {categories.length === 0 ? (
-          <p className="text-caption">Categories will appear here once added in admin.</p>
-        ) : (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {categories.map((cat) => (
-              <li key={cat.id}>
-                <CategoryCard category={cat} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Container>
 
       {featured.length > 0 ? (
         <Container
@@ -73,12 +47,12 @@ export default async function HomePage() {
       <Container
         as="section"
         className="border-t border-brand-border py-14 sm:py-16"
-        aria-labelledby="recent-heading"
+        aria-labelledby="trending-heading"
       >
         <SectionHeading
-          id="recent-heading"
-          title="Recently added"
-          description="The latest published gifts in our collection."
+          id="trending-heading"
+          title="Trending Collections"
+          description="Popular picks and fresh finds from our catalogue."
         />
         {recent.length === 0 ? (
           <p className="text-caption">Published products will appear here.</p>

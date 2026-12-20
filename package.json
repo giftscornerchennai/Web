@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "admin:promote": "node scripts/promote-admin.mjs",
-    "supabase:verify": "node scripts/verify-supabase.mjs"
+    "supabase:verify": "node scripts/verify-supabase.mjs",
+    "db:apply-features": "node scripts/apply-feature-migrations.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -26,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

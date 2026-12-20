@@ -42,16 +42,19 @@ export function HeroBannerForm({ banner, imageKitConfigured }: HeroBannerFormPro
       />
 
       <HeroBannerImageField
-        label="Desktop image"
+        label="Desktop image (16:9)"
         urlFieldName="desktopImageUrl"
+        variant="desktop"
         existingUrl={banner?.desktop_image_url}
         required
         imageKitConfigured={imageKitConfigured}
       />
       <HeroBannerImageField
-        label="Mobile image (optional)"
+        label="Mobile image (4:5)"
         urlFieldName="mobileImageUrl"
+        variant="mobile"
         existingUrl={banner?.mobile_image_url}
+        required
         imageKitConfigured={imageKitConfigured}
       />
 

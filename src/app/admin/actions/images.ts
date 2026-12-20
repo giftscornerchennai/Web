@@ -1,9 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isAppError } from "@/lib/errors";
+import {
+  isAppError,
+  isProductImageFocalSchemaError,
+  PRODUCT_IMAGE_FOCAL_MIGRATION_MESSAGE,
+} from "@/lib/errors";
 import { requireAdminSession } from "@/lib/auth/admin";
 import { uploadImageToImageKit, getImageKitServerConfig } from "@/lib/imagekit/server";
+import { clampFocalPercent } from "@/lib/images/focal-point";
 import {
   clearPrimaryForProduct,
   deleteProductImage,
@@ -12,6 +17,21 @@ import {
 } from "@/repositories/product-image.repository";
 
 export type ActionState = { error?: string; success?: boolean };
+
+function revalidateProductImagePaths(productId: string, productSlug?: string | null) {
+  revalidatePath(`/products/${productId}/edit`);
+  revalidatePath("/");
+  revalidatePath("/shop");
+  const slug = productSlug?.trim();
+  if (slug) revalidatePath(`/product/${slug}`);
+}
+
+function focalFromFormData(formData: FormData): { focal_x: number; focal_y: number } {
+  return {
+    focal_x: clampFocalPercent(formData.get("focalX")),
+    focal_y: clampFocalPercent(formData.get("focalY")),
+  };
+}
 
 export async function uploadProductImageAction(
   _prev: ActionState,
@@ -35,6 +55,8 @@ export async function uploadProductImageAction(
     const isPrimary = formData.get("isPrimary") === "on";
     const displayOrder = Number(formData.get("displayOrder") ?? 0);
     const altText = String(formData.get("altText") ?? "") || null;
+    const productSlug = String(formData.get("productSlug") ?? "") || null;
+    const { focal_x, focal_y } = focalFromFormData(formData);
 
     if (isPrimary) {
       await clearPrimaryForProduct(supabase, productId);
@@ -46,13 +68,27 @@ export async function uploadProductImageAction(
       alt_text: altText,
       is_primary: isPrimary,
       display_order: displayOrder,
+      focal_x,
+      focal_y,
     });
 
-    revalidatePath(`/products/${productId}/edit`);
+    revalidateProductImagePaths(productId, productSlug);
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) return { error: error.message };
-    if (error instanceof Error) return { error: error.message };
+    if (isAppError(error)) {
+      return {
+        error: isProductImageFocalSchemaError(error)
+          ? PRODUCT_IMAGE_FOCAL_MIGRATION_MESSAGE
+          : error.message,
+      };
+    }
+    if (error instanceof Error) {
+      return {
+        error: isProductImageFocalSchemaError(error)
+          ? PRODUCT_IMAGE_FOCAL_MIGRATION_MESSAGE
+          : error.message,
+      };
+    }
     return { error: "Image upload failed." };
   }
 }
@@ -67,6 +103,8 @@ export async function updateProductImageAction(
     const isPrimary = formData.get("isPrimary") === "on";
     const displayOrder = Number(formData.get("displayOrder") ?? 0);
     const altText = String(formData.get("altText") ?? "") || null;
+    const productSlug = String(formData.get("productSlug") ?? "") || null;
+    const { focal_x, focal_y } = focalFromFormData(formData);
 
     const { supabase } = await requireAdminSession();
     if (isPrimary) {
@@ -76,12 +114,26 @@ export async function updateProductImageAction(
       is_primary: isPrimary,
       display_order: displayOrder,
       alt_text: altText,
+      focal_x,
+      focal_y,
     });
-    revalidatePath(`/products/${productId}/edit`);
+    revalidateProductImagePaths(productId, productSlug);
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) return { error: error.message };
-    if (error instanceof Error) return { error: error.message };
+    if (isAppError(error)) {
+      return {
+        error: isProductImageFocalSchemaError(error)
+          ? PRODUCT_IMAGE_FOCAL_MIGRATION_MESSAGE
+          : error.message,
+      };
+    }
+    if (error instanceof Error) {
+      return {
+        error: isProductImageFocalSchemaError(error)
+          ? PRODUCT_IMAGE_FOCAL_MIGRATION_MESSAGE
+          : error.message,
+      };
+    }
     return { error: "Could not update image." };
   }
 }
@@ -93,9 +145,10 @@ export async function deleteProductImageAction(
   try {
     const id = String(formData.get("id") ?? "");
     const productId = String(formData.get("productId") ?? "");
+    const productSlug = String(formData.get("productSlug") ?? "") || null;
     const { supabase } = await requireAdminSession();
     await deleteProductImage(supabase, id);
-    revalidatePath(`/products/${productId}/edit`);
+    revalidateProductImagePaths(productId, productSlug);
     return { success: true };
   } catch (error) {
     if (isAppError(error)) return { error: error.message };

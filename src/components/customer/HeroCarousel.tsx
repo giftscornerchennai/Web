@@ -83,7 +83,7 @@ export function HeroCarousel({ banners }: HeroCarouselProps) {
       onMouseLeave={() => setPaused(false)}
     >
       <div
-        className="relative w-full aspect-[4/5] overflow-hidden bg-brand-muted md:aspect-[21/9]"
+        className="relative w-full aspect-[4/5] overflow-hidden bg-brand-muted md:aspect-video"
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0]?.clientX ?? null;
         }}
@@ -109,7 +109,7 @@ export function HeroCarousel({ banners }: HeroCarouselProps) {
                   fill
                   priority={i === 0}
                   sizes="100vw"
-                  className="object-contain object-center"
+                  className="object-cover object-center"
                 />
               </div>
               <div className="absolute inset-0 hidden md:block">
@@ -119,7 +119,7 @@ export function HeroCarousel({ banners }: HeroCarouselProps) {
                   fill
                   priority={i === 0}
                   sizes="100vw"
-                  className="object-contain object-center"
+                  className="object-cover object-center"
                 />
               </div>
             </>

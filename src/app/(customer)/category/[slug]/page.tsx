@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/Container";
@@ -9,6 +8,7 @@ import { buildCategoryMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { getStorefrontCategoriesSafe } from "@/services/storefront.service";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CategoryChipsNav } from "@/components/customer/CategoryChipsNav";
 import { ProductGrid } from "@/components/customer/ProductGrid";
 import { ShopToolbar } from "@/components/customer/ShopToolbar";
 import { Pagination } from "@/components/customer/Pagination";
@@ -112,7 +112,6 @@ async function CategoryPageHeader({ params }: Pick<PageProps, "params">) {
   if (!category) notFound();
 
   const allCategories = await getStorefrontCategoriesSafe();
-  const related = allCategories.filter((c) => c.id !== category.id).slice(0, 6);
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -140,22 +139,16 @@ async function CategoryPageHeader({ params }: Pick<PageProps, "params">) {
           customised options available.
         </p>
       )}
-      {related.length > 0 ? (
-        <div className="mt-6">
-          <h2 className="text-sm font-semibold text-brand-text">Browse more categories</h2>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {related.map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`/category/${c.slug}`}
-                  className="inline-flex rounded-lg border border-brand-border px-3 py-1 text-sm text-brand-text hover:border-brand-primary hover:text-brand-primary"
-                >
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {allCategories.length > 0 ? (
+        <CategoryChipsNav
+          categories={allCategories.map((c) => ({
+            id: c.id,
+            name: c.name,
+            slug: c.slug,
+          }))}
+          currentSlug={category.slug}
+          className="mt-6"
+        />
       ) : null}
     </Container>
   </>

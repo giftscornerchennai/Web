@@ -26,7 +26,7 @@ export default async function CategoriesPage() {
         {categories.length === 0 ? (
           <p className="text-caption mt-8">No active categories yet.</p>
         ) : (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {categories.map((cat) => (
               <li key={cat.id}>
                 <CategoryCard category={cat} />

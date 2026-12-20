@@ -2,6 +2,22 @@ import type { PricingTier } from "@/types/catalog";
 import type { PricingTierRow } from "@/types/database";
 import { formatPrice } from "@/lib/format";
 
+export function percentOffFromMrp(mrp: number, salePrice: number): number | null {
+  if (!Number.isFinite(mrp) || !Number.isFinite(salePrice) || mrp <= 0 || salePrice <= 0) {
+    return null;
+  }
+  if (mrp <= salePrice) return null;
+  return Math.round(((mrp - salePrice) / mrp) * 100);
+}
+
+export function hasMrpDiscount(
+  mrp: number | null | undefined,
+  salePrice: number | null | undefined,
+): boolean {
+  if (mrp == null || salePrice == null) return false;
+  return percentOffFromMrp(mrp, salePrice) != null;
+}
+
 export function startingUnitPriceFromTiers(
   tiers: Pick<PricingTierRow, "unit_price" | "currency" | "minimum_quantity">[],
 ): { price: number; currency: string } | null {
@@ -34,4 +50,21 @@ export function resolveUnitPriceForQuantityCatalog(
     return quantity >= tier.minimumQuantity && quantity <= max;
   });
   return match ? match.unitPrice : null;
+}
+
+export function tierForQuantity(tiers: PricingTier[], quantity: number): PricingTier | null {
+  if (quantity <= 0 || tiers.length === 0) return null;
+  return (
+    tiers.find((tier) => {
+      const max = tier.maximumQuantity ?? Number.POSITIVE_INFINITY;
+      return quantity >= tier.minimumQuantity && quantity <= max;
+    }) ?? null
+  );
+}
+
+/** Four quick-pick quantities: starts at MOQ, then +step (50 pcs) for each chip. */
+export function quantityPresets(moq: number, count = 4): number[] {
+  const start = Math.max(1, Math.round(moq));
+  const step = 50;
+  return Array.from({ length: Math.max(1, count) }, (_, index) => start + index * step);
 }

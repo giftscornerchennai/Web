@@ -2,6 +2,32 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ProductCategoryRow } from "@/types/database";
 import { mapSupabaseError } from "@/lib/errors";
 
+const LINK_COLUMNS = "product_id, category_id";
+
+const PRODUCT_ID_CHUNK = 200;
+
+export type ProductCategoryLink = Pick<ProductCategoryRow, "product_id" | "category_id">;
+
+export async function listCategoryLinksForProductIds(
+  supabase: SupabaseClient,
+  productIds: string[],
+): Promise<ProductCategoryLink[]> {
+  if (productIds.length === 0) return [];
+
+  const out: ProductCategoryLink[] = [];
+  for (let i = 0; i < productIds.length; i += PRODUCT_ID_CHUNK) {
+    const chunk = productIds.slice(i, i + PRODUCT_ID_CHUNK);
+    const { data, error } = await supabase
+      .from("product_categories")
+      .select(LINK_COLUMNS)
+      .in("product_id", chunk);
+
+    if (error) throw mapSupabaseError(error);
+    if (data?.length) out.push(...(data as ProductCategoryLink[]));
+  }
+  return out;
+}
+
 export async function listCategoriesForProduct(
   supabase: SupabaseClient,
   productId: string,

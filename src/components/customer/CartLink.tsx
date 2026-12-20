@@ -36,8 +36,10 @@ export function CartLink({ className }: CartLinkProps) {
       <span className="hidden sm:inline">Cart</span>
       <span
         className={cn(
-          "inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-xs font-bold text-white",
-          countLabel === 0 && "bg-brand-text-muted",
+          "inline-flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs tabular-nums",
+          countLabel > 0
+            ? "bg-brand-primary font-bold text-white"
+            : "bg-brand-muted font-medium text-brand-text-muted",
         )}
         aria-hidden
       >

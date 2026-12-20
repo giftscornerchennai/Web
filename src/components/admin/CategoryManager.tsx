@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -54,11 +55,23 @@ export function CategoryManager({ categories }: CategoryManagerProps) {
                     </Badge>
                   </td>
                   <td className="py-3 pr-4 tabular-nums">{cat.display_order}</td>
-                  <td className="py-3 flex gap-2">
-                    <Button type="button" size="sm" variant="secondary" onClick={() => setEditing(cat)}>
-                      Edit
-                    </Button>
-                    <CategoryDeleteButton id={cat.id} name={cat.name} />
+                  <td className="py-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Link href={`/products/new?categoryId=${encodeURIComponent(cat.id)}`}>
+                        <Button type="button" size="sm">
+                          Add product
+                        </Button>
+                      </Link>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setEditing(cat)}
+                      >
+                        Edit
+                      </Button>
+                      <CategoryDeleteButton id={cat.id} name={cat.name} />
+                    </div>
                   </td>
                 </tr>
               ))

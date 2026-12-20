@@ -12,6 +12,8 @@ type ProductAddToCartButtonProps = {
   disabled?: boolean;
   size?: "sm" | "md" | "lg";
   className?: string;
+  /** When true, success label includes MOQ quantity (e.g. Added (50 pcs)). */
+  showQuantityInAddedLabel?: boolean;
 };
 
 const ADDED_RESET_MS = 2500;
@@ -23,6 +25,7 @@ export function ProductAddToCartButton({
   disabled,
   size = "md",
   className,
+  showQuantityInAddedLabel = false,
 }: ProductAddToCartButtonProps) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
@@ -34,6 +37,10 @@ export function ProductAddToCartButton({
     };
   }, []);
 
+  const addedLabel = showQuantityInAddedLabel
+    ? `Added (${quantity} pcs)`
+    : "Added to cart";
+
   return (
     <Button
       type="button"
@@ -41,6 +48,7 @@ export function ProductAddToCartButton({
       variant={added ? "secondary" : "primary"}
       disabled={disabled}
       className={cn(
+        "min-h-11 rounded-xl text-sm font-semibold shadow-brand-soft",
         added && "border-brand-primary text-brand-primary",
         className,
       )}
@@ -52,7 +60,7 @@ export function ProductAddToCartButton({
         resetRef.current = setTimeout(() => setAdded(false), ADDED_RESET_MS);
       }}
     >
-      {added ? "Added to cart" : "Add to cart"}
+      {added ? addedLabel : "Add to cart"}
     </Button>
   );
 }

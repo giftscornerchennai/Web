@@ -1,12 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { saveProductAction, type ActionState } from "@/app/admin/actions/products";
-import type { AdminProductDetail } from "@/services/admin/product.service";
+import type { AdminProductDetail } from "@/types/admin-product";
 import type { CategoryRow, PricingTierRow, ProductImageRow } from "@/types/database";
 import { ProductImagesPanel } from "@/components/admin/ProductImagesPanel";
 import { PricingTiersPanel } from "@/components/admin/PricingTiersPanel";
@@ -19,6 +18,11 @@ type ProductAdminFormProps = {
   images?: ProductImageRow[];
   tiers?: PricingTierRow[];
   imageKitConfigured: boolean;
+  imageFocalEnabled?: boolean;
+  mrpEnabled?: boolean;
+  initialCategoryIds?: string[];
+  contextCategoryId?: string;
+  contextCategoryName?: string;
 };
 
 export function ProductAdminForm({
@@ -27,15 +31,44 @@ export function ProductAdminForm({
   images = [],
   tiers = [],
   imageKitConfigured,
+  imageFocalEnabled = true,
+  mrpEnabled = true,
+  initialCategoryIds = [],
+  contextCategoryId,
+  contextCategoryName,
 }: ProductAdminFormProps) {
   const [state, formAction, pending] = useActionState(saveProductAction, initial);
-  const selected = new Set(product?.categoryIds ?? []);
+  const selected = new Set([...initialCategoryIds, ...(product?.categoryIds ?? [])]);
+  const sortedCategories = [...categories].sort(
+    (a, b) => a.display_order - b.display_order || a.name.localeCompare(b.name),
+  );
 
   return (
     <div className="space-y-10">
+      {!product && contextCategoryId && contextCategoryName ? (
+        <p className="rounded-lg border border-brand-border bg-brand-card px-3 py-2 text-sm text-brand-text">
+          Adding to category:{" "}
+          <span className="font-medium text-brand-text">{contextCategoryName}</span>
+          . You can select additional categories below.
+        </p>
+      ) : null}
+      {!mrpEnabled ? (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          MRP is not saved yet — run{" "}
+          <code className="text-xs">supabase/migrations/20260320120000_product_mrp.sql</code> in
+          Supabase SQL Editor, then reload the API schema cache. Other product fields still save.
+        </p>
+      ) : null}
       <form action={formAction} className="space-y-6 rounded-xl border border-brand-border bg-brand-card p-6">
         {product ? <input type="hidden" name="id" value={product.id} /> : null}
-        <ProductFormFields product={product} categories={categories} selected={selected} />
+        {contextCategoryId ? (
+          <input type="hidden" name="contextCategoryId" value={contextCategoryId} />
+        ) : null}
+        <ProductFormFields
+          product={product}
+          categories={sortedCategories}
+          selected={selected}
+        />
         {state.error ? (
           <p className="text-sm text-red-700" role="alert">
             {state.error}
@@ -50,11 +83,6 @@ export function ProductAdminForm({
           <Button type="submit" disabled={pending}>
             {pending ? "Saving…" : product ? "Save changes" : "Create product"}
           </Button>
-          <Link href="/products">
-            <Button type="button" variant="secondary">
-              Back to list
-            </Button>
-          </Link>
         </div>
       </form>
 
@@ -62,8 +90,10 @@ export function ProductAdminForm({
         <>
           <ProductImagesPanel
             productId={product.id}
+            productSlug={product.slug}
             images={images}
             imageKitConfigured={imageKitConfigured}
+            imageFocalEnabled={imageFocalEnabled}
           />
           <PricingTiersPanel productId={product.id} tiers={tiers} />
         </>
@@ -94,6 +124,15 @@ function ProductFormFields({
           min={1}
           defaultValue={product?.minimum_order_quantity ?? 1}
         />
+        <Input
+          label="MRP (₹ per piece, optional)"
+          name="mrp"
+          type="number"
+          step="0.01"
+          min={0.01}
+          defaultValue={product?.mrp ?? ""}
+          hint="List price for discount on shop cards. Must be higher than tier prices to show % off."
+        />
       </div>
       <Input
         label="Short description"
@@ -111,11 +150,13 @@ function ProductFormFields({
         />
         <Input label="Dimensions" name="dimensions" defaultValue={product?.dimensions ?? ""} />
         <Input
-          label="Weight (kg)"
+          label="Weight (grams)"
           name="weight"
           type="number"
-          step="0.001"
+          step="1"
+          min={0}
           defaultValue={product?.weight ?? ""}
+          hint="Product weight in grams (e.g. 250 for a quarter kilo)."
         />
         <Input
           label="Processing days"

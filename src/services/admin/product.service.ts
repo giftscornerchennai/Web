@@ -13,11 +13,24 @@ import {
 } from "@/repositories/product.repository";
 import {
   listCategoriesForProduct,
+  listCategoryLinksForProductIds,
   setProductCategories,
 } from "@/repositories/product-category.repository";
-import { listImagesForProduct } from "@/repositories/product-image.repository";
+import {
+  buildProductGroups,
+  type AdminProductGroup,
+} from "@/lib/admin/build-product-groups";
+import type { CategoryRow } from "@/types/database";
+import {
+  listImagesForProduct,
+  productImageFocalColumnsAvailable,
+} from "@/repositories/product-image.repository";
+import { productMrpColumnAvailable } from "@/repositories/product.repository";
 import { listPricingTiersForProduct } from "@/repositories/pricing.repository";
+import type { AdminProductDetail } from "@/types/admin-product";
 import type { AvailabilityStatus, ProductRow } from "@/types/database";
+
+export type { AdminProductDetail };
 
 const availabilitySchema = z.enum(["available", "made_to_order", "unavailable"]);
 
@@ -40,11 +53,11 @@ export const adminProductSchema = z.object({
   isFeatured: z.boolean().optional(),
   displayOrder: z.coerce.number().int().optional(),
   categoryIds: z.array(z.string().uuid()).optional(),
+  mrp: z.preprocess(
+    (val) => (val === "" || val === undefined || val === null ? null : val),
+    z.coerce.number().positive().nullable().optional(),
+  ),
 });
-
-export type AdminProductDetail = ProductRow & {
-  categoryIds: string[];
-};
 
 export async function adminListProducts(
   options: AdminProductListOptions,
@@ -52,6 +65,31 @@ export async function adminListProducts(
   const { supabase } = await requireAdminSession();
   return listAdminProducts(supabase, options);
 }
+
+export type AdminProductsGroupedView = {
+  products: ProductRow[];
+  links: Awaited<ReturnType<typeof listCategoryLinksForProductIds>>;
+  groups: AdminProductGroup[];
+};
+
+export async function adminListProductsForGroupedView(
+  categories: CategoryRow[],
+  options: AdminProductListOptions,
+): Promise<AdminProductsGroupedView> {
+  const { supabase } = await requireAdminSession();
+  const products = await listAdminProducts(supabase, options);
+  const links = await listCategoryLinksForProductIds(
+    supabase,
+    products.map((p) => p.id),
+  );
+  const groups = buildProductGroups(categories, products, links, {
+    filterCategoryId: options.categoryId,
+  });
+  return { products, links, groups };
+}
+
+export { buildProductGroups };
+export type { AdminProductGroup };
 
 export async function adminGetProductDetail(id: string): Promise<AdminProductDetail | null> {
   z.string().uuid().parse(id);
@@ -108,11 +146,13 @@ export async function adminDeleteProduct(id: string): Promise<void> {
 export async function adminLoadProductExtras(id: string) {
   z.string().uuid().parse(id);
   const { supabase } = await requireAdminSession();
-  const [images, tiers] = await Promise.all([
+  const [images, tiers, imageFocalEnabled, mrpEnabled] = await Promise.all([
     listImagesForProduct(supabase, id),
     listPricingTiersForProduct(supabase, id),
+    productImageFocalColumnsAvailable(supabase),
+    productMrpColumnAvailable(supabase),
   ]);
-  return { images, tiers };
+  return { images, tiers, imageFocalEnabled, mrpEnabled };
 }
 
 function mapInputToRow(
@@ -137,5 +177,6 @@ function mapInputToRow(
     is_published: parsed.isPublished ?? false,
     is_featured: parsed.isFeatured ?? false,
     display_order: parsed.displayOrder ?? 0,
+    mrp: parsed.mrp ?? null,
   };
 }

@@ -62,11 +62,7 @@ export async function saveHeroBannerAction(
   try {
     const id = String(formData.get("id") ?? "").trim() || undefined;
     const desktopImageUrl = await urlFromForm(formData, "desktopImageUrl", "desktopFile");
-    const mobileRaw = formData.get("mobileFile");
-    const hasMobileFile = mobileRaw instanceof File && mobileRaw.size > 0;
-    const mobileImageUrl = hasMobileFile
-      ? await urlFromForm(formData, "mobileImageUrl", "mobileFile")
-      : String(formData.get("mobileImageUrl") ?? "").trim() || null;
+    const mobileImageUrl = await urlFromForm(formData, "mobileImageUrl", "mobileFile");
 
     const destinationType = String(formData.get("destinationType") ?? "none").trim();
     const parsedDest =

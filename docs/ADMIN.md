@@ -7,6 +7,22 @@
 3. Supabase Auth **Email** provider enabled.
 4. Local admin host: `http://admin.localhost:3000` (`NEXT_PUBLIC_ADMIN_URL`).
 
+## Product MRP (manual)
+
+After M3 catalogue tables exist, run in **Supabase SQL Editor**:
+
+`supabase/migrations/20260320120000_product_mrp.sql`
+
+Adds optional `products.mrp` (₹ per piece) for strikethrough + % off on shop cards. Reload API schema cache if needed.
+
+## Product image focal point (manual)
+
+After M3 catalogue tables exist, run in **Supabase SQL Editor**:
+
+`supabase/migrations/20260323120000_product_image_focal.sql`
+
+Then **Settings → API** → reload schema cache so PostgREST sees `focal_x` / `focal_y`. Without this, uploads still work but positioning is not persisted.
+
 ## Milestone 4 RLS (manual)
 
 Run in **Supabase SQL Editor**:

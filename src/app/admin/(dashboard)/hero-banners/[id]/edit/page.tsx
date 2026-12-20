@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageTitleBar } from "@/components/ui/PageTitleBar";
 import { HeroBannerForm } from "@/components/admin/HeroBannerForm";
 import { adminGetHeroBanner } from "@/services/admin/hero-banner.service";
 import { getImageKitServerConfig } from "@/lib/imagekit/server";
@@ -26,7 +27,11 @@ export default async function EditHeroBannerPage({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold text-brand-text">Edit banner</h1>
+      <PageTitleBar
+        title="Edit banner"
+        backHref="/hero-banners"
+        backLabel="hero banners"
+      />
       <HeroBannerForm banner={banner} imageKitConfigured={imageKitConfigured} />
     </div>
   );

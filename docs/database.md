@@ -92,7 +92,7 @@ Core SKU / gift record. Unpublished rows are hidden from anonymous reads.
 | `availability_status` | `text` | `available` \| `made_to_order` \| `unavailable` |
 | `is_published` | `boolean` | Default `false` |
 | `is_featured` | `boolean` | Default `false` |
-| `weight` | `numeric(12,3)` | Optional |
+| `weight` | `numeric(12,3)` | Optional; grams |
 | `sku` | `text` | Unique when set |
 
 ### `product_categories`

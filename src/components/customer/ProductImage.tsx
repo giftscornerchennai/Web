@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { ImageLogoCornerWatermark, ImageWatermark } from "@/components/ui/ImageWatermark";
+import { focalObjectPosition, DEFAULT_FOCAL } from "@/lib/images/focal-point";
 import { cn } from "@/lib/cn";
 
 type ProductImageProps = {
@@ -7,6 +9,8 @@ type ProductImageProps = {
   className?: string;
   priority?: boolean;
   sizes?: string;
+  focalX?: number;
+  focalY?: number;
 };
 
 export function ProductImage({
@@ -15,6 +19,8 @@ export function ProductImage({
   className,
   priority = false,
   sizes = "(max-width: 768px) 100vw, 33vw",
+  focalX = DEFAULT_FOCAL,
+  focalY = DEFAULT_FOCAL,
 }: ProductImageProps) {
   if (!src) {
     return (
@@ -31,13 +37,18 @@ export function ProductImage({
   }
 
   return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      priority={priority}
-      className={cn("object-cover", className)}
-    />
+    <div className="relative h-full w-full">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        className={cn("object-cover", className)}
+        style={{ objectPosition: focalObjectPosition(focalX, focalY) }}
+      />
+      <ImageWatermark />
+      <ImageLogoCornerWatermark />
+    </div>
   );
 }

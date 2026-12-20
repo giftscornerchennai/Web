@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { siteConfig } from "@/config/site";
+import { allProductsLabel, siteConfig } from "@/config/site";
 import { getStorefrontCategoriesSafe } from "@/services/storefront.service";
 
 export async function CustomerFooter() {
@@ -33,11 +33,11 @@ export async function CustomerFooter() {
             </p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-brand-text">Shop</p>
+            <p className="text-sm font-semibold text-brand-text">{allProductsLabel}</p>
             <ul className="mt-2 space-y-1 text-sm">
               <li>
                 <Link href="/shop" className="text-brand-text-muted hover:text-brand-primary">
-                  All products
+                  {allProductsLabel}
                 </Link>
               </li>
               <li>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitleBar } from "@/components/ui/PageTitleBar";
 import { HeroBannerForm } from "@/components/admin/HeroBannerForm";
 import { getImageKitServerConfig } from "@/lib/imagekit/server";
 
@@ -12,7 +13,11 @@ export default function NewHeroBannerPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold text-brand-text">Add hero banner</h1>
+      <PageTitleBar
+        title="Add hero banner"
+        backHref="/hero-banners"
+        backLabel="hero banners"
+      />
       <HeroBannerForm imageKitConfigured={imageKitConfigured} />
     </div>
   );

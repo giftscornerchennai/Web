@@ -3,12 +3,19 @@ import { CustomerHeader } from "@/components/customer/CustomerHeader";
 import { StorefrontProviders } from "@/components/customer/StorefrontProviders";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
+import { getStorefrontCategoriesSafe } from "@/services/storefront.service";
 
-export default function CustomerLayout({
+export default async function CustomerLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const categories = await getStorefrontCategoriesSafe();
+  const navCategories = categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+  }));
   return (
     <StorefrontProviders>
     <JsonLd data={[organizationJsonLd(), webSiteJsonLd()]} />
@@ -19,7 +26,7 @@ export default function CustomerLayout({
       >
         Skip to main content
       </a>
-      <CustomerHeader />
+      <CustomerHeader categories={navCategories} />
       {children}
       <CustomerFooter />
     </div>

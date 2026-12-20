@@ -20,6 +20,7 @@ export function mapProductRow(row: ProductRow, images?: ProductImageRow[]): Prod
     availabilityStatus: row.availability_status,
     isFeatured: row.is_featured,
     displayOrder: row.display_order,
+    mrpPerPiece: row.mrp != null ? Number(row.mrp) : null,
     images: images?.map(mapProductImageRow),
   };
 }
@@ -32,6 +33,8 @@ function mapProductImageRow(row: ProductImageRow) {
     altText: row.alt_text,
     isPrimary: row.is_primary,
     displayOrder: row.display_order,
+    focalX: row.focal_x ?? 50,
+    focalY: row.focal_y ?? 50,
   };
 }
 
@@ -39,6 +42,8 @@ export function mapProductListItem(
   row: ProductRow,
   options?: {
     primaryImageUrl?: string | null;
+    imageFocalX?: number;
+    imageFocalY?: number;
     startingUnitPrice?: number | null;
     currency?: string;
   },
@@ -49,8 +54,11 @@ export function mapProductListItem(
     slug: row.slug,
     shortDescription: row.short_description,
     imageUrl: options?.primaryImageUrl ?? null,
+    imageFocalX: options?.imageFocalX ?? 50,
+    imageFocalY: options?.imageFocalY ?? 50,
     minimumOrderQuantity: row.minimum_order_quantity,
     startingUnitPrice: options?.startingUnitPrice ?? null,
+    mrpPerPiece: row.mrp != null ? Number(row.mrp) : null,
     currency: options?.currency ?? "INR",
     allowsCustomisation: row.allows_customisation,
     createdAt: row.created_at,

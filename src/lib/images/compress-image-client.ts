@@ -1,4 +1,9 @@
 import {
+  assertHeroBannerAspect,
+  heroBannerMaxDimension,
+  type HeroBannerImageVariant,
+} from "@/lib/images/hero-banner-spec";
+import {
   PRODUCT_IMAGE_MAX_BYTES,
   PRODUCT_IMAGE_MAX_DIMENSION,
 } from "@/lib/images/limits";
@@ -92,6 +97,45 @@ export async function prepareProductImageForUpload(file: File): Promise<File> {
       bitmap.height <= PRODUCT_IMAGE_MAX_DIMENSION;
 
     if (fitsSize && fitsDimensions && file.type !== "image/gif") {
+      return file;
+    }
+
+    const mime = outputMime(file);
+    const blob = await encodeUnderLimit(bitmap, mime, width, height);
+    return new File([blob], outputName(file.name, mime), {
+      type: mime,
+      lastModified: Date.now(),
+    });
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Validates hero aspect ratio and resizes before ImageKit upload (desktop 16:9, mobile 4:5).
+ */
+export async function prepareHeroBannerImageForUpload(
+  file: File,
+  variant: HeroBannerImageVariant,
+): Promise<File> {
+  if (!ALLOWED.has(file.type)) {
+    throw new Error("Only JPEG, PNG, WebP, or GIF images are allowed.");
+  }
+  if (file.type === "image/gif") {
+    throw new Error("GIF is not supported for hero banners. Use JPEG, PNG, or WebP.");
+  }
+
+  const maxDim = heroBannerMaxDimension(variant);
+  const bitmap = await createImageBitmap(file);
+  try {
+    assertHeroBannerAspect(bitmap.width, bitmap.height, variant);
+
+    const { width, height } = scaledDimensions(bitmap.width, bitmap.height, maxDim);
+
+    const fitsSize = file.size <= PRODUCT_IMAGE_MAX_BYTES;
+    const fitsDimensions = bitmap.width <= maxDim && bitmap.height <= maxDim;
+
+    if (fitsSize && fitsDimensions) {
       return file;
     }
 

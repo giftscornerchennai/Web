@@ -33,6 +33,7 @@ export type ProductRow = {
   is_published: boolean;
   is_featured: boolean;
   display_order: number;
+  mrp: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -51,6 +52,8 @@ export type ProductImageRow = {
   alt_text: string | null;
   is_primary: boolean;
   display_order: number;
+  focal_x: number;
+  focal_y: number;
   created_at: string;
 };
 

@@ -1,5 +1,4 @@
 import { formatPrice } from "@/lib/format";
-import { deliveryPolicy, isLikelyChennaiDelivery } from "@/config/delivery";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { ValidatedCartLine } from "@/types/cart";
 import type { CheckoutEventType } from "@/lib/checkout/constants";
@@ -33,18 +32,23 @@ export function buildOrderEnquiryMessage(params: BuildOrderEnquiryMessageParams)
 
   blocks.push("GIFTSCORNERCHENNAI – NEW ORDER ENQUIRY");
   blocks.push("");
+  const locationLine = [customer.deliveryCity.trim(), customer.deliveryPincode.trim()]
+    .filter(Boolean)
+    .join(" ");
+
   blocks.push("Customer Details:");
-  blocks.push(`Name: ${customer.name}`);
-  blocks.push(`Mobile: ${customer.mobile}`);
-  if (customer.email?.trim()) blocks.push(`Email: ${customer.email.trim()}`);
+  blocks.push(
+    `Name: ${customer.name.trim() || "(not provided — add in WhatsApp if you like)"}`,
+  );
+  blocks.push(
+    `Mobile: ${customer.mobile.trim() || "(shared when you send on WhatsApp)"}`,
+  );
   blocks.push(`Event: ${customer.eventType}`);
   blocks.push(`Event Date: ${customer.eventDate}`);
-  blocks.push(`Delivery City: ${customer.deliveryCity}`);
-  blocks.push(`Pincode: ${customer.deliveryPincode}`);
+  blocks.push(`Location: ${locationLine || "(not provided)"}`);
+  if (customer.email?.trim()) blocks.push(`Email: ${customer.email.trim()}`);
   if (customer.deliveryAddress?.trim()) {
     blocks.push(`Address: ${customer.deliveryAddress.trim()}`);
-  } else {
-    blocks.push("Address: (not provided)");
   }
 
   blocks.push("");
@@ -77,20 +81,6 @@ export function buildOrderEnquiryMessage(params: BuildOrderEnquiryMessageParams)
     blocks.push(`Estimated subtotal: ${formatPrice(estimatedSubtotal, currency)}`);
   } else {
     blocks.push("Estimated subtotal: Enquire (some items need confirmation)");
-  }
-  blocks.push("Delivery:");
-  for (const line of deliveryPolicy.whatsAppLines) {
-    blocks.push(`- ${line}`);
-  }
-  if (isLikelyChennaiDelivery(customer.deliveryCity)) {
-    blocks.push("- Customer city: Chennai area (Porter delivery applies)");
-  }
-  if (estimatedSubtotal != null) {
-    blocks.push(
-      `Estimated product total: ${formatPrice(estimatedSubtotal, currency)} (delivery extra, as applicable)`,
-    );
-  } else {
-    blocks.push("Estimated product total: To be confirmed on WhatsApp (delivery extra, as applicable)");
   }
 
   if (customer.additionalNotes?.trim()) {

@@ -67,13 +67,33 @@ export default async function HeroBannersAdminPage() {
               {banners.map((banner) => (
                 <tr key={banner.id} className="border-b border-brand-border last:border-0">
                   <td className="px-4 py-3">
-                    <div className="relative h-14 w-24 overflow-hidden rounded bg-brand-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={banner.desktop_image_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
+                    <div className="flex items-end gap-2">
+                      <div
+                        className="relative h-10 w-[4.5rem] shrink-0 overflow-hidden rounded bg-brand-muted"
+                        title="Desktop 16:9"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={banner.desktop_image_url}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      {banner.mobile_image_url ? (
+                        <div
+                          className="relative h-10 w-8 shrink-0 overflow-hidden rounded bg-brand-muted"
+                          title="Mobile 4:5"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={banner.mobile_image_url}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <Badge variant="neutral">No mobile</Badge>
+                      )}
                     </div>
                   </td>
                   <td className="px-4 py-3">

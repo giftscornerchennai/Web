@@ -1,20 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useActionState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   uploadHeroBannerImageAction,
   type ActionState,
 } from "@/app/admin/actions/hero-banners";
-import { prepareProductImageForUpload } from "@/lib/images/compress-image-client";
-import { PRODUCT_IMAGE_MAX_DIMENSION } from "@/lib/images/limits";
+import { prepareHeroBannerImageForUpload } from "@/lib/images/compress-image-client";
+import {
+  heroBannerHelpText,
+  type HeroBannerImageVariant,
+} from "@/lib/images/hero-banner-spec";
+import { cn } from "@/lib/cn";
 
 const initial: ActionState = {};
 
 type HeroBannerImageFieldProps = {
   label: string;
   urlFieldName: string;
+  variant: HeroBannerImageVariant;
   existingUrl?: string | null;
   required?: boolean;
   imageKitConfigured: boolean;
@@ -23,6 +27,7 @@ type HeroBannerImageFieldProps = {
 export function HeroBannerImageField({
   label,
   urlFieldName,
+  variant,
   existingUrl,
   required = false,
   imageKitConfigured,
@@ -39,6 +44,9 @@ export function HeroBannerImageField({
   const resolvedUrl = uploadState.url ?? storedUrl;
   const resolvedPreview = preview ?? uploadState.url ?? storedUrl ?? null;
 
+  const previewAspect =
+    variant === "desktop" ? "aspect-video max-h-48" : "aspect-[4/5] max-h-64 max-w-[10rem]";
+
   async function handleUpload() {
     setLocalError(null);
     const raw = fileRef.current?.files?.[0];
@@ -47,11 +55,13 @@ export function HeroBannerImageField({
       return;
     }
     try {
-      const prepared = await prepareProductImageForUpload(raw);
+      const prepared = await prepareHeroBannerImageForUpload(raw, variant);
       setPreview(URL.createObjectURL(prepared));
       const fd = new FormData();
       fd.set("file", prepared, prepared.name);
-      uploadAction(fd);
+      startTransition(() => {
+        uploadAction(fd);
+      });
     } catch (error) {
       setLocalError(error instanceof Error ? error.message : "Could not prepare image.");
     }
@@ -64,19 +74,22 @@ export function HeroBannerImageField({
       {!imageKitConfigured ? (
         <p className="text-sm text-amber-900">Configure ImageKit in .env.local to upload.</p>
       ) : null}
-      <div className="relative aspect-[21/9] max-h-48 overflow-hidden rounded-md bg-brand-muted">
+      <div
+        className={cn(
+          "relative w-full overflow-hidden rounded-md bg-brand-muted",
+          previewAspect,
+        )}
+      >
         {resolvedPreview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={resolvedPreview} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-brand-text-muted">
+          <div className="flex h-full min-h-[6rem] items-center justify-center text-sm text-brand-text-muted">
             No preview
           </div>
         )}
       </div>
-      <p className="text-caption text-xs">
-        Max {PRODUCT_IMAGE_MAX_DIMENSION}px wide recommended. JPEG, PNG, WebP, or GIF.
-      </p>
+      <p className="text-caption text-xs">{heroBannerHelpText(variant)}</p>
       {imageKitConfigured ? (
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-0 flex-1">
@@ -87,7 +100,7 @@ export function HeroBannerImageField({
               ref={fileRef}
               id={`file-${urlFieldName}`}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept="image/jpeg,image/png,image/webp"
               className="mt-1 block w-full text-sm"
             />
           </div>
@@ -101,6 +114,7 @@ export function HeroBannerImageField({
           <input
             name={urlFieldName}
             defaultValue={storedUrl}
+            required={required}
             className="mt-1 w-full rounded-lg border border-brand-border px-3 py-2"
             onChange={(e) => {
               setStoredUrl(e.target.value);

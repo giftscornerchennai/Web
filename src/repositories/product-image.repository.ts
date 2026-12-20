@@ -26,16 +26,12 @@ function withDefaultFocal(
 }
 
 function legacyInsertRow(row: ProductImageInsert): Omit<ProductImageInsert, "focal_x" | "focal_y"> {
-  const rest = { ...row };
-  delete rest.focal_x;
-  delete rest.focal_y;
+  const { focal_x: _fx, focal_y: _fy, ...rest } = row;
   return rest;
 }
 
 function legacyPatch(patch: ProductImagePatch): ProductImagePatch {
-  const rest = { ...patch };
-  delete rest.focal_x;
-  delete rest.focal_y;
+  const { focal_x: _fx, focal_y: _fy, ...rest } = patch;
   return rest;
 }
 

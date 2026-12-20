@@ -19,14 +19,16 @@ export function hasMrpDiscount(
 }
 
 export function startingUnitPriceFromTiers(
-  tiers: Pick<PricingTierRow, "unit_price" | "currency" | "minimum_quantity">[],
+  tiers: Array<Pick<PricingTier, "unitPrice" | "currency"> | Pick<PricingTierRow, "unit_price" | "currency">>,
 ): { price: number; currency: string } | null {
   if (tiers.length === 0) return null;
+  const unitPriceOf = (tier: (typeof tiers)[number]) =>
+    "unitPrice" in tier ? tier.unitPrice : tier.unit_price;
   let best = tiers[0];
   for (const tier of tiers) {
-    if (Number(tier.unit_price) < Number(best.unit_price)) best = tier;
+    if (Number(unitPriceOf(tier)) < Number(unitPriceOf(best))) best = tier;
   }
-  return { price: Number(best.unit_price), currency: best.currency };
+  return { price: Number(unitPriceOf(best)), currency: best.currency };
 }
 
 export function formatTierQuantityRange(tier: PricingTier): string {

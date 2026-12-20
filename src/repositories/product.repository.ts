@@ -28,19 +28,17 @@ function normalizeProductList(data: unknown): ProductRow[] {
 }
 
 function stripMrpFromRow<T extends { mrp?: unknown }>(row: T): Omit<T, "mrp"> {
-  const rest = { ...row };
-  delete rest.mrp;
+  const { mrp: _mrp, ...rest } = row;
   return rest;
 }
 
 function stripMrpFromPatch(patch: Partial<ProductRow>): Partial<ProductRow> {
-  const rest = { ...patch };
-  delete rest.mrp;
+  const { mrp: _mrp, ...rest } = patch;
   return rest;
 }
 
 async function withMrpSelectFallback<T>(
-  run: (columns: string) => Promise<DbResult>,
+  run: (columns: string) => PromiseLike<DbResult>,
   map: (data: unknown) => T,
 ): Promise<T> {
   const withMrp = await run(PRODUCT_COLUMNS_WITH_MRP);
@@ -210,7 +208,9 @@ export async function insertProduct(
     .single();
 
   if (!withMrp.error) {
-    return normalizeProduct(withMrp.data as Omit<ProductRow, "mrp">);
+    return normalizeProduct(
+      withMrp.data as unknown as Omit<ProductRow, "mrp"> & Partial<Pick<ProductRow, "mrp">>,
+    );
   }
 
   if (isProductMrpSchemaError(withMrp.error)) {
@@ -239,7 +239,9 @@ export async function updateProduct(
     .single();
 
   if (!withMrp.error) {
-    return normalizeProduct(withMrp.data as Omit<ProductRow, "mrp">);
+    return normalizeProduct(
+      withMrp.data as unknown as Omit<ProductRow, "mrp"> & Partial<Pick<ProductRow, "mrp">>,
+    );
   }
 
   if (isProductMrpSchemaError(withMrp.error)) {

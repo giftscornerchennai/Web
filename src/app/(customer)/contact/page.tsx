@@ -4,12 +4,13 @@ import { Container } from "@/components/ui/Container";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 
+import { allProductsLabel } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { contactSeoDescription } from "@/lib/seo/config";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact us",
-  description:
-    "Contact Giftscornerchennai on WhatsApp or Instagram for return gift enquiries in Chennai.",
+  description: contactSeoDescription(),
   pathname: "/contact",
 });
 
@@ -46,7 +47,7 @@ export default function ContactPage() {
             <Button>Chat on WhatsApp</Button>
           </a>
           <Link href="/shop">
-            <Button variant="secondary">Browse shop</Button>
+            <Button variant="secondary">Browse {allProductsLabel.toLowerCase()}</Button>
           </Link>
         </div>
       </Container>

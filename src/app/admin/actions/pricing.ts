@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateStorefrontCatalog } from "@/lib/storefront/revalidate-storefront";
 import { z } from "zod";
 import { isAppError } from "@/lib/errors";
 import { requireAdminSession } from "@/lib/auth/admin";
@@ -105,6 +106,7 @@ export async function savePricingTierAction(
     }
 
     revalidatePath(`/products/${productId}/edit`);
+    revalidateStorefrontCatalog();
     return { success: true };
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -139,6 +141,7 @@ export async function deletePricingTierAction(
     const { supabase } = await requireAdminSession();
     await deletePricingTier(supabase, id);
     revalidatePath(`/products/${productId}/edit`);
+    revalidateStorefrontCatalog();
     return { success: true };
   } catch (error) {
     if (isAppError(error)) return { error: error.message };

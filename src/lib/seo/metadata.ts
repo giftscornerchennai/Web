@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { seoConfig } from "@/lib/seo/config";
+import { collectionSeoForSlug } from "@/lib/seo/collections";
+import { regionalServiceLine, seoConfig } from "@/lib/seo/config";
 import { absoluteUrl, isNonLocalCanonicalOrigin } from "@/lib/seo/site-url";
 
 type PageMetaInput = {
@@ -65,7 +66,7 @@ export function buildProductMetadata(
   const description =
     product.shortDescription?.trim() ||
     product.description?.trim().slice(0, 155) ||
-    `${product.name} — customised return gift from ${seoConfig.siteName}, Chennai. Enquire for MOQ and quantity pricing.`;
+    `${product.name} — customised return gift from ${seoConfig.siteName}, Chennai. Wedding, baby shower, and house warming favours. Enquire for MOQ and quantity pricing.`;
 
   return buildPageMetadata({
     title: product.name,
@@ -76,21 +77,39 @@ export function buildProductMetadata(
   });
 }
 
+function defaultCategoryDescription(categoryName: string): string {
+  return `Shop ${categoryName} return gifts in Chennai—wedding, baby shower, house warming, birthday, and pooja favours. Personalised, customised, and bulk MOQ options. ${regionalServiceLine}`;
+}
+
+export function categoryPageIntroFallback(category: {
+  name: string;
+  slug: string;
+  description: string | null;
+}): string {
+  if (category.description?.trim()) return category.description.trim();
+  const planned = collectionSeoForSlug(category.slug);
+  if (planned?.introFallback) return planned.introFallback;
+  return `Explore ${category.name} return gifts and party favours for events in Chennai. ${regionalServiceLine}`;
+}
+
 export function buildCategoryMetadata(category: {
   name: string;
   slug: string;
   description: string | null;
   imageUrl?: string | null;
 }): Metadata {
+  const planned = collectionSeoForSlug(category.slug);
+  const title = planned?.metaTitle ?? `${category.name} return gifts`;
   const description =
     category.description?.trim() ||
-    `Shop ${category.name} return gifts in Chennai. Wedding, baby shower, birthday and pooja favours — personalised, customised and bulk options including budget-friendly picks.`;
+    planned?.metaDescription ||
+    defaultCategoryDescription(category.name);
 
   return buildPageMetadata({
-    title: `${category.name} return gifts`,
+    title,
     description,
     pathname: `/category/${category.slug}`,
     imageUrl: category.imageUrl,
-    imageAlt: `${category.name} return gifts`,
+    imageAlt: title,
   });
 }

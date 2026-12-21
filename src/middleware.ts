@@ -27,12 +27,19 @@ export async function middleware(request: NextRequest) {
   const hostKind = getHostKind(request);
   const { pathname } = request.nextUrl;
 
-  const responseRef = { current: NextResponse.next({ request }) };
-
   if (pathname === "/api/supabase/health") {
     return NextResponse.next({ request });
   }
 
+  if (hostKind === "customer") {
+    if (pathname.startsWith(CUSTOMER_BLOCKED_PREFIX)) {
+      const publicPath = publicPathFromAdminPath(pathname);
+      return redirectToAdminHost(request, publicPath);
+    }
+    return NextResponse.next({ request });
+  }
+
+  const responseRef = { current: NextResponse.next({ request }) };
   const supabase = createMiddlewareClient(request, responseRef);
 
   let user: User | null = null;
@@ -41,14 +48,6 @@ export async function middleware(request: NextRequest) {
     user = data.user;
   } catch {
     user = null;
-  }
-
-  if (hostKind === "customer") {
-    if (pathname.startsWith(CUSTOMER_BLOCKED_PREFIX)) {
-      const publicPath = publicPathFromAdminPath(pathname);
-      return redirectToAdminHost(request, publicPath);
-    }
-    return responseRef.current;
   }
 
   if (hostKind === "admin") {

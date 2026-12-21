@@ -6,16 +6,17 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ProductGrid } from "@/components/customer/ProductGrid";
 import { ShopToolbar } from "@/components/customer/ShopToolbar";
 import { Pagination } from "@/components/customer/Pagination";
+import { PriceSortNotice } from "@/components/customer/PriceSortNotice";
 import { ShopLoading } from "@/components/customer/ShopLoading";
 import { getStorefrontProductList, type StorefrontListParams } from "@/services/storefront.service";
 
 import { allProductsLabel } from "@/config/site";
+import { allProductsSeoDescription, allProductsSeoTitle } from "@/lib/seo/config";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `${allProductsLabel} — return gifts in Chennai`,
-  description:
-    "Browse wedding, baby shower, birthday and pooja return gifts. Customised bulk favours with clear MOQs.",
+  title: allProductsSeoTitle(),
+  description: allProductsSeoDescription(),
   pathname: "/shop",
 });
 
@@ -64,6 +65,7 @@ async function ShopResults({ searchParams }: PageProps) {
           />
         ) : (
           <>
+            <PriceSortNotice show={result.priceSortCapped} />
             <p className="text-caption mb-4 text-sm">
               Showing {(result.page - 1) * result.pageSize + 1}–
               {Math.min(result.page * result.pageSize, result.total)} of {result.total}

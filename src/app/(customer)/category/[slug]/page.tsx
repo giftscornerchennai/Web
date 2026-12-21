@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildCategoryMetadata } from "@/lib/seo/metadata";
+import { collectionSeoForSlug } from "@/lib/seo/collections";
+import { buildCategoryMetadata, categoryPageIntroFallback } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { getStorefrontCategoriesSafe } from "@/services/storefront.service";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -12,6 +13,7 @@ import { CategoryChipsNav } from "@/components/customer/CategoryChipsNav";
 import { ProductGrid } from "@/components/customer/ProductGrid";
 import { ShopToolbar } from "@/components/customer/ShopToolbar";
 import { Pagination } from "@/components/customer/Pagination";
+import { PriceSortNotice } from "@/components/customer/PriceSortNotice";
 import { ShopLoading } from "@/components/customer/ShopLoading";
 import {
   getStorefrontCategoryBySlug,
@@ -78,6 +80,7 @@ async function CategoryResults({ params, searchParams }: PageProps) {
           />
         ) : (
           <>
+            <PriceSortNotice show={result.priceSortCapped} />
             <ProductGrid products={result.items} />
             <div className="mt-10">
               <Pagination
@@ -130,15 +133,16 @@ async function CategoryPageHeader({ params }: Pick<PageProps, "params">) {
       <JsonLd data={breadcrumbSchema} />
     <Container className="pb-6 pt-10 sm:pt-12">
       <Breadcrumbs items={breadcrumbItems} className="mb-4" />
-      <h1 className="text-display text-3xl">{category.name} return gifts</h1>
-      {category.description ? (
-        <p className="text-lead mt-2 max-w-2xl">{category.description}</p>
-      ) : (
-        <p className="text-lead mt-2 max-w-2xl">
-          Explore {category.name} return gifts and party favours for events in Chennai — MOQ and
-          customised options available.
-        </p>
-      )}
+      <h1 className="text-display text-3xl">
+        {collectionSeoForSlug(category.slug)?.metaTitle ?? `${category.name} return gifts`}
+      </h1>
+      <p className="text-lead mt-2 max-w-2xl">
+        {categoryPageIntroFallback({
+          name: category.name,
+          slug: category.slug,
+          description: category.description,
+        })}
+      </p>
       {allCategories.length > 0 ? (
         <CategoryChipsNav
           categories={allCategories.map((c) => ({

@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  revalidateStorefrontCatalog,
+  revalidateStorefrontProduct,
+} from "@/lib/storefront/revalidate-storefront";
+import {
   isAppError,
   isProductImageFocalSchemaError,
   PRODUCT_IMAGE_FOCAL_MIGRATION_MESSAGE,
@@ -20,10 +24,9 @@ export type ActionState = { error?: string; success?: boolean };
 
 function revalidateProductImagePaths(productId: string, productSlug?: string | null) {
   revalidatePath(`/products/${productId}/edit`);
-  revalidatePath("/");
-  revalidatePath("/shop");
+  revalidateStorefrontCatalog();
   const slug = productSlug?.trim();
-  if (slug) revalidatePath(`/product/${slug}`);
+  if (slug) revalidateStorefrontProduct(slug);
 }
 
 function focalFromFormData(formData: FormData): { focal_x: number; focal_y: number } {

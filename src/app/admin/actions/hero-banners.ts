@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateStorefrontCatalog } from "@/lib/storefront/revalidate-storefront";
 import { z } from "zod";
 import { isAppError } from "@/lib/errors";
 import {
@@ -89,6 +90,7 @@ export async function saveHeroBannerAction(
     await adminSaveHeroBanner(input, id);
     revalidatePath("/hero-banners");
     revalidatePath("/");
+    revalidateStorefrontCatalog();
     return { success: true };
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -109,6 +111,7 @@ export async function deleteHeroBannerAction(
     await adminDeleteHeroBanner(id);
     revalidatePath("/hero-banners");
     revalidatePath("/");
+    revalidateStorefrontCatalog();
     return { success: true };
   } catch (error) {
     if (isAppError(error)) return { error: error.message };

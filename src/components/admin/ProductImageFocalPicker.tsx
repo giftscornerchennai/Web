@@ -88,13 +88,13 @@ export function ProductImageFocalPicker({
   return (
     <div className={cn("space-y-2", className)}>
       <p className="text-caption text-xs leading-snug">
-        Tap or click inside a preview to set the focal point — the area kept in frame on shop
+        Tap or click inside a preview to set the focal point — the area kept in frame on storefront
         cards (mobile 4∶5, desktop 5∶4). Export sharp art up to 2048px; focal only controls
         crop framing.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <FocalPreviewFrame
-          label="Shop card — mobile (4∶5)"
+          label="Storefront card — mobile (4∶5)"
           aspectClass="aspect-[4/5]"
           imageSrc={imageSrc}
           focalX={x}
@@ -102,7 +102,7 @@ export function ProductImageFocalPicker({
           onFocalChange={onFocalChange}
         />
         <FocalPreviewFrame
-          label="Shop card — desktop (5∶4)"
+          label="Storefront card — desktop (5∶4)"
           aspectClass="aspect-[5/4]"
           imageSrc={imageSrc}
           focalX={x}

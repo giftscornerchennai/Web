@@ -8,8 +8,14 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: seoConfig.legalName,
     alternateName: seoConfig.siteName,
+    description: seoConfig.homeDescription,
     url: absoluteUrl("/"),
     sameAs: [seoConfig.instagramUrl],
+    areaServed: [
+      { "@type": "City", name: "Chennai" },
+      { "@type": "State", name: "Tamil Nadu" },
+      { "@type": "Country", name: "India" },
+    ],
     contactPoint: {
       "@type": "ContactPoint",
       telephone: seoConfig.whatsAppDisplay,

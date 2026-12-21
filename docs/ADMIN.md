@@ -13,7 +13,7 @@ After M3 catalogue tables exist, run in **Supabase SQL Editor**:
 
 `supabase/migrations/20260320120000_product_mrp.sql`
 
-Adds optional `products.mrp` (₹ per piece) for strikethrough + % off on shop cards. Reload API schema cache if needed.
+Adds optional `products.mrp` (₹ per piece) for strikethrough + % off on All products listing cards. Reload API schema cache if needed.
 
 ## Product image focal point (manual)
 
@@ -134,9 +134,36 @@ Image uploads show a setup banner when ImageKit vars are missing; products/categ
 
 - **Tags:** not in M3 schema; use **Product type** (`product_type`) for grouping labels.
 - **Publish:** `products.is_published`; categories use `is_active` for storefront visibility.
-- **Pricing:** quantity tiers only (no `base_price` column).
+- **Pricing:** quantity tiers only (no `base_price` column). Storefront **sort by price** loads tier data for the full matching catalogue (images are batched only for the current page). Above **120** products, a notice is shown; a future `starting_price` column could speed this up.
 
 ## Security
 
 - Admin role is read from JWT `app_metadata` in middleware and server actions.
 - Never put `IMAGEKIT_PRIVATE_KEY` or Supabase secret keys in `NEXT_PUBLIC_*`.
+
+## Storefront SEO copy (categories & products)
+
+Help Google and customers match **Chennai**, **Tamil Nadu / South Tamil Nadu**, and occasion searches (wedding, baby shower, house warming, budget under ₹99, combos).
+
+### Categories
+
+- Use clear **slugs** when creating collections, e.g. `return-gifts-under-99`, `baby-shower-combos`, `house-warming-combos`.
+- Fill the **description** field with 2–3 sentences: occasion + customised/bulk MOQ + Chennai/Tamil Nadu delivery on enquiry.
+- Planned slugs have extra title/intro copy in [`src/lib/seo/collections.ts`](../src/lib/seo/collections.ts) until you add a full CMS description.
+
+**Example category description (baby shower combos):**
+
+> Baby shower combo return gifts and hampers for guests in Chennai. Customised packaging and bulk MOQ tiers. We serve Tamil Nadu—including South Tamil Nadu—via WhatsApp enquiry and confirmed delivery options.
+
+### Products
+
+- **Short description** (used in meta tags when set): product name + occasion + one local line.
+- **Long description**: materials, customisation, MOQ; mention wedding / baby shower / house warming only when relevant.
+
+**Example product short description:**
+
+> Engraved steel plate return gift for weddings and house warming events. Chennai-based; bulk MOQ pricing on WhatsApp. Delivery across Tamil Nadu.
+
+### After publishing
+
+See [`docs/SEO.md`](SEO.md) for post-deploy checks (titles, canonical URLs, Search Console).

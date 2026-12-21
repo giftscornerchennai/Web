@@ -131,7 +131,7 @@ function ProductFormFields({
           step="0.01"
           min={0.01}
           defaultValue={product?.mrp ?? ""}
-          hint="List price for discount on shop cards. Must be higher than tier prices to show % off."
+          hint="List price for discount on All products listing cards. Must be higher than tier prices to show % off."
         />
       </div>
       <Input

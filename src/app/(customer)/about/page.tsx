@@ -3,10 +3,11 @@ import { Container } from "@/components/ui/Container";
 import { siteConfig } from "@/config/site";
 
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { regionalServiceLine } from "@/lib/seo/config";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About Giftscornerchennai",
-  description: `About ${siteConfig.legalName} — customised return gifts and party favours in Chennai.`,
+  description: `About ${siteConfig.legalName} — customised return gifts and party favours in Chennai. ${regionalServiceLine}`,
   pathname: "/about",
 });
 

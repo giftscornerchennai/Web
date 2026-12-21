@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { isAppError, isProductMrpSchemaError, PRODUCT_MRP_MIGRATION_MESSAGE } from "@/lib/errors";
+import {
+  revalidateStorefrontCatalog,
+  revalidateStorefrontProduct,
+} from "@/lib/storefront/revalidate-storefront";
 import { pickPostCreateCategoryId } from "@/lib/admin/post-create-category";
 import {
   adminCreateProduct,
@@ -53,14 +57,14 @@ export async function saveProductAction(
       await adminUpdateProduct(id, parsed);
       revalidatePath("/products");
       revalidatePath(`/products/${id}/edit`);
-      revalidatePath("/");
-      revalidatePath("/shop");
+      revalidateStorefrontCatalog();
+      if (parsed.slug) revalidateStorefrontProduct(parsed.slug);
       return { success: true };
     }
     const created = await adminCreateProduct(parsed);
     revalidatePath("/products");
-    revalidatePath("/");
-    revalidatePath("/shop");
+    revalidateStorefrontCatalog();
+    if (parsed.slug) revalidateStorefrontProduct(parsed.slug);
     const contextCategoryId = String(formData.get("contextCategoryId") ?? "").trim();
     const categoryIds = parsed.categoryIds ?? [];
     const redirectCategoryId = pickPostCreateCategoryId(contextCategoryId, categoryIds);
@@ -95,7 +99,7 @@ export async function deleteProductAction(
     const id = String(formData.get("id") ?? "");
     await adminDeleteProduct(id);
     revalidatePath("/products");
-    revalidatePath("/");
+    revalidateStorefrontCatalog();
     redirect("/products");
   } catch (error) {
     unstable_rethrow(error);

@@ -5,11 +5,11 @@ import { CategoryCard } from "@/components/customer/CategoryCard";
 import { getStorefrontCategoriesSafe } from "@/services/storefront.service";
 
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { categoriesIndexSeoDescription } from "@/lib/seo/config";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Return gift categories",
-  description:
-    "Browse return gift categories for weddings, baby showers, birthdays and poojas in Chennai.",
+  description: categoriesIndexSeoDescription(),
   pathname: "/categories",
 });
 

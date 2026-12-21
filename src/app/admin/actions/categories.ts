@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { isAppError } from "@/lib/errors";
 import {
+  revalidateStorefrontCatalog,
+  revalidateStorefrontCategory,
+} from "@/lib/storefront/revalidate-storefront";
+import {
   adminDeleteCategory,
   adminUpsertCategory,
 } from "@/services/admin/category.service";
@@ -20,10 +24,11 @@ export async function saveCategoryAction(
   try {
     const id = readString(formData, "id") || undefined;
     const isActive = formData.get("isActive") === "on" || formData.get("isActive") === "true";
+    const slugInput = readString(formData, "slug");
     await adminUpsertCategory(
       {
         name: readString(formData, "name"),
-        slug: readString(formData, "slug") || undefined,
+        slug: slugInput || undefined,
         description: readString(formData, "description") || null,
         imageUrl: readString(formData, "imageUrl") || null,
         displayOrder: Number(formData.get("displayOrder") ?? 0),
@@ -32,7 +37,8 @@ export async function saveCategoryAction(
       id,
     );
     revalidatePath("/categories");
-    revalidatePath("/");
+    revalidateStorefrontCatalog();
+    if (slugInput) revalidateStorefrontCategory(slugInput);
     return { success: true };
   } catch (error) {
     if (isAppError(error)) return { error: error.message };
@@ -49,7 +55,7 @@ export async function deleteCategoryAction(
     const id = readString(formData, "id");
     await adminDeleteCategory(id);
     revalidatePath("/categories");
-    revalidatePath("/");
+    revalidateStorefrontCatalog();
     return { success: true };
   } catch (error) {
     if (isAppError(error)) return { error: error.message };

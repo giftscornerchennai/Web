@@ -73,6 +73,74 @@ export async function listImagesForProduct(
   throw mapSupabaseError(error);
 }
 
+const PRODUCT_ID_CHUNK = 200;
+
+function pickPrimaryImage(rows: ProductImageRow[]): ProductImageRow | undefined {
+  if (rows.length === 0) return undefined;
+  const primary = rows.find((r) => r.is_primary);
+  return primary ?? rows[0];
+}
+
+/** One query (per chunk) for list cards — primary image per product. */
+export async function listPrimaryImagesForProductIds(
+  supabase: SupabaseClient,
+  productIds: string[],
+): Promise<Map<string, ProductImageRow>> {
+  const map = new Map<string, ProductImageRow>();
+  if (productIds.length === 0) return map;
+
+  const uniqueIds = [...new Set(productIds)];
+
+  async function loadChunkWithFocal(ids: string[]): Promise<ProductImageRow[] | "focal_unavailable"> {
+    const { data, error } = await supabase
+      .from("product_images")
+      .select(IMAGE_COLUMNS_WITH_FOCAL)
+      .in("product_id", ids)
+      .order("display_order", { ascending: true });
+
+    if (!error) {
+      return ((data ?? []) as ProductImageRow[]).map((row) =>
+        row.focal_x != null && row.focal_y != null ? row : withDefaultFocal(row),
+      );
+    }
+
+    if (isProductImageFocalSchemaError(error)) {
+      return "focal_unavailable";
+    }
+
+    throw mapSupabaseError(error);
+  }
+
+  async function loadChunkLegacy(ids: string[]): Promise<ProductImageRow[]> {
+    const { data, error } = await supabase
+      .from("product_images")
+      .select(IMAGE_COLUMNS_LEGACY)
+      .in("product_id", ids)
+      .order("display_order", { ascending: true });
+    if (error) throw mapSupabaseError(error);
+    return ((data ?? []) as Omit<ProductImageRow, "focal_x" | "focal_y">[]).map(withDefaultFocal);
+  }
+
+  for (let i = 0; i < uniqueIds.length; i += PRODUCT_ID_CHUNK) {
+    const chunk = uniqueIds.slice(i, i + PRODUCT_ID_CHUNK);
+    const withFocal = await loadChunkWithFocal(chunk);
+    const rows = withFocal === "focal_unavailable" ? await loadChunkLegacy(chunk) : withFocal;
+
+    const byProduct = new Map<string, ProductImageRow[]>();
+    for (const row of rows) {
+      const list = byProduct.get(row.product_id) ?? [];
+      list.push(row);
+      byProduct.set(row.product_id, list);
+    }
+    for (const [productId, images] of byProduct) {
+      const picked = pickPrimaryImage(images);
+      if (picked) map.set(productId, picked);
+    }
+  }
+
+  return map;
+}
+
 export async function insertProductImage(
   supabase: SupabaseClient,
   row: ProductImageInsert,

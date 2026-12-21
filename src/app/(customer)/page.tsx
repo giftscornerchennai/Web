@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HomeHeroSection } from "@/components/customer/HomeHeroSection";
+import { HomeRegionalIntro } from "@/components/customer/HomeRegionalIntro";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { seoConfig } from "@/lib/seo/config";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -26,6 +27,7 @@ export default async function HomePage() {
     <main id="main-content">
       <h1 className="sr-only">{seoConfig.homeTitle}</h1>
       <HomeHeroSection />
+      <HomeRegionalIntro />
 
       {featured.length > 0 ? (
         <Container

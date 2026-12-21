@@ -76,6 +76,24 @@ export async function listAllCategories(
   return (data as CategoryRow[]) ?? [];
 }
 
+export async function listActiveCategoriesByIds(
+  supabase: SupabaseClient,
+  categoryIds: string[],
+): Promise<CategoryRow[]> {
+  const unique = [...new Set(categoryIds)];
+  if (unique.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("categories")
+    .select(CATEGORY_COLUMNS)
+    .in("id", unique)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+
+  if (error) throw mapSupabaseError(error);
+  return (data as CategoryRow[]) ?? [];
+}
+
 export async function getCategoryById(
   supabase: SupabaseClient,
   id: string,

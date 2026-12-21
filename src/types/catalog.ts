@@ -99,4 +99,6 @@ export type StorefrontProductPage = {
   page: number;
   pageSize: number;
   totalPages: number;
+  /** True when price sort ran on a large catalogue (tier sort only; see PRICE_SORT_MAX_PRODUCTS). */
+  priceSortCapped?: boolean;
 };

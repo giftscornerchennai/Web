@@ -61,6 +61,13 @@ export type ProductCategory = {
   categoryId: string;
 };
 
+export type ProductCardImageSlide = {
+  imageUrl: string;
+  focalX: number;
+  focalY: number;
+  altText: string | null;
+};
+
 /** Compact card/list shape for storefront grids. */
 export type ProductListItem = {
   id: string;
@@ -70,6 +77,8 @@ export type ProductListItem = {
   imageUrl: string | null;
   imageFocalX: number;
   imageFocalY: number;
+  /** All product images for card carousel (display order). */
+  cardImages: ProductCardImageSlide[];
   minimumOrderQuantity: number;
   startingUnitPrice: number | null;
   mrpPerPiece: number | null;

@@ -15,7 +15,7 @@ import {
 } from "@/repositories/category.repository";
 import {
   listImagesForProduct,
-  listPrimaryImagesForProductIds,
+  listProductImagesForProductIds,
 } from "@/repositories/product-image.repository";
 import {
   listPricingTiersForProduct,
@@ -63,9 +63,9 @@ async function enrichProductListItems(
   if (rows.length === 0) return [];
   const productIds = rows.map((r) => r.id);
   const supabase = supabasePublic();
-  const [tiers, primaryImages] = await Promise.all([
+  const [tiers, imagesByProduct] = await Promise.all([
     listPricingTiersForProductIds(supabase, productIds),
-    listPrimaryImagesForProductIds(supabase, productIds),
+    listProductImagesForProductIds(supabase, productIds),
   ]);
 
   const tiersByProduct = new Map<string, PricingTierRow[]>();
@@ -76,13 +76,21 @@ async function enrichProductListItems(
   }
 
   return rows.map((row) => {
-    const primary = primaryImages.get(row.id);
+    const images = imagesByProduct.get(row.id) ?? [];
+    const primary = images.find((img) => img.is_primary) ?? images[0];
     const productTiers = tiersByProduct.get(row.id) ?? [];
     const start = startingUnitPriceFromTiers(productTiers);
+    const cardImages = images.map((img) => ({
+      imageUrl: img.image_url,
+      focalX: img.focal_x ?? 50,
+      focalY: img.focal_y ?? 50,
+      altText: img.alt_text,
+    }));
     return mapProductListItem(row, {
       primaryImageUrl: primary?.image_url,
       imageFocalX: primary?.focal_x ?? 50,
       imageFocalY: primary?.focal_y ?? 50,
+      cardImages,
       startingUnitPrice: start?.price ?? null,
       currency: start?.currency ?? "INR",
     });

@@ -103,8 +103,8 @@ export function HeaderSearch({ onAfterSubmit, collapsible = false }: HeaderSearc
         <button
           type="button"
           className={cn(
-            "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-brand-border bg-brand-card text-brand-text",
-            "hover:bg-brand-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
+            "inline-flex h-11 w-11 items-center justify-center rounded-lg text-brand-text",
+            "hover:bg-brand-muted/80",
           )}
           aria-label="Search products"
           aria-expanded={false}

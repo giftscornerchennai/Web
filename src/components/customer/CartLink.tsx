@@ -11,39 +11,42 @@ type CartLinkProps = {
 export function CartLink({ className }: CartLinkProps) {
   const { itemCount, hydrated } = useCart();
   const countLabel = hydrated ? itemCount : 0;
+  const showBadge = hydrated && countLabel > 0;
 
   return (
     <Link
       href="/cart"
       className={cn(
-        "relative inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-card px-3 py-2 text-sm font-semibold text-brand-text",
-        "hover:bg-brand-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
+        "relative inline-flex items-center justify-center rounded-lg p-2 text-brand-text",
+        "hover:bg-brand-muted/80",
         className,
       )}
-      aria-label={countLabel ? `Cart, ${countLabel} pieces` : "Cart, empty"}
+      aria-label={
+        countLabel
+          ? `Cart, ${countLabel} item${countLabel === 1 ? "" : "s"}`
+          : "Cart, empty"
+      }
     >
-      <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" className="shrink-0">
-        <path
-          d="M6 6h15l-1.5 9h-12L5 3H2"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="9" cy="20" r="1.5" fill="currentColor" />
-        <circle cx="18" cy="20" r="1.5" fill="currentColor" />
-      </svg>
-      <span className="hidden sm:inline">Cart</span>
-      <span
-        className={cn(
-          "inline-flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs tabular-nums",
-          countLabel > 0
-            ? "bg-brand-primary font-bold text-white"
-            : "bg-brand-muted font-medium text-brand-text-muted",
-        )}
-        aria-hidden
-      >
-        {hydrated ? (countLabel > 99 ? "99+" : countLabel) : "—"}
+      <span className="relative inline-flex shrink-0">
+        <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M6 6h15l-1.5 9h-12L5 3H2"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="9" cy="20" r="1.5" fill="currentColor" />
+          <circle cx="18" cy="20" r="1.5" fill="currentColor" />
+        </svg>
+        {showBadge ? (
+          <span
+            className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand-primary px-1 text-[0.625rem] font-bold leading-none tabular-nums text-white ring-2 ring-brand-card"
+            aria-hidden
+          >
+            {countLabel > 99 ? "99+" : countLabel}
+          </span>
+        ) : null}
       </span>
     </Link>
   );

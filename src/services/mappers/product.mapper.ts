@@ -1,4 +1,4 @@
-import type { Product, ProductListItem } from "@/types/catalog";
+import type { Product, ProductCardImageSlide, ProductListItem } from "@/types/catalog";
 import type { ProductImageRow, ProductRow } from "@/types/database";
 
 export function mapProductRow(row: ProductRow, images?: ProductImageRow[]): Product {
@@ -46,8 +46,10 @@ export function mapProductListItem(
     imageFocalY?: number;
     startingUnitPrice?: number | null;
     currency?: string;
+    cardImages?: ProductCardImageSlide[];
   },
 ): ProductListItem {
+  const cardImages = options?.cardImages ?? [];
   return {
     id: row.id,
     name: row.name,
@@ -56,6 +58,7 @@ export function mapProductListItem(
     imageUrl: options?.primaryImageUrl ?? null,
     imageFocalX: options?.imageFocalX ?? 50,
     imageFocalY: options?.imageFocalY ?? 50,
+    cardImages,
     minimumOrderQuantity: row.minimum_order_quantity,
     startingUnitPrice: options?.startingUnitPrice ?? null,
     mrpPerPiece: row.mrp != null ? Number(row.mrp) : null,

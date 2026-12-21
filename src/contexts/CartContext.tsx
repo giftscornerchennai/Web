@@ -22,6 +22,7 @@ type AddToCartInput = {
 
 type CartContextValue = {
   lines: CartStoredLine[];
+  /** Distinct cart lines (products), not summed quantity. */
   itemCount: number;
   hydrated: boolean;
   addToCart: (input: AddToCartInput) => void;
@@ -49,10 +50,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     writeCartToStorage({ version: 1, lines, updatedAt: new Date().toISOString() });
   }, [lines, hydrated]);
 
-  const itemCount = useMemo(
-    () => lines.reduce((sum, line) => sum + line.quantity, 0),
-    [lines],
-  );
+  const itemCount = useMemo(() => lines.length, [lines]);
 
   const addToCart = useCallback((input: AddToCartInput) => {
     const notes = input.customisationNotes?.trim() ?? "";

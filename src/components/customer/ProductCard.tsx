@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ProductListItem } from "@/types/catalog";
 import { cn } from "@/lib/cn";
-import { ProductImage } from "@/components/customer/ProductImage";
+import { ProductCardImageCarousel } from "@/components/customer/ProductCardImageCarousel";
 import {
   ProductCardDiscountBadge,
   ProductListPrice,
@@ -29,13 +29,24 @@ export function ProductCard({ product }: ProductCardProps) {
           </span>
         ) : null}
         <div className="relative h-full w-full overflow-hidden">
-          <ProductImage
-            src={product.imageUrl}
-            alt={product.name}
-            focalX={product.imageFocalX}
-            focalY={product.imageFocalY}
+          <ProductCardImageCarousel
+            slides={
+              product.cardImages.length > 0
+                ? product.cardImages
+                : product.imageUrl
+                  ? [
+                      {
+                        imageUrl: product.imageUrl,
+                        focalX: product.imageFocalX,
+                        focalY: product.imageFocalY,
+                        altText: null,
+                      },
+                    ]
+                  : []
+            }
+            productName={product.name}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className={imageZoomOnHover}
+            singleImageClassName={imageZoomOnHover}
           />
         </div>
       </div>

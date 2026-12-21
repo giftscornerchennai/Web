@@ -81,17 +81,11 @@ function pickPrimaryImage(rows: ProductImageRow[]): ProductImageRow | undefined 
   return primary ?? rows[0];
 }
 
-/** One query (per chunk) for list cards — primary image per product. */
-export async function listPrimaryImagesForProductIds(
+async function loadProductImagesChunk(
   supabase: SupabaseClient,
-  productIds: string[],
-): Promise<Map<string, ProductImageRow>> {
-  const map = new Map<string, ProductImageRow>();
-  if (productIds.length === 0) return map;
-
-  const uniqueIds = [...new Set(productIds)];
-
-  async function loadChunkWithFocal(ids: string[]): Promise<ProductImageRow[] | "focal_unavailable"> {
+  ids: string[],
+): Promise<ProductImageRow[]> {
+  async function loadChunkWithFocal(): Promise<ProductImageRow[] | "focal_unavailable"> {
     const { data, error } = await supabase
       .from("product_images")
       .select(IMAGE_COLUMNS_WITH_FOCAL)
@@ -111,7 +105,7 @@ export async function listPrimaryImagesForProductIds(
     throw mapSupabaseError(error);
   }
 
-  async function loadChunkLegacy(ids: string[]): Promise<ProductImageRow[]> {
+  async function loadChunkLegacy(): Promise<ProductImageRow[]> {
     const { data, error } = await supabase
       .from("product_images")
       .select(IMAGE_COLUMNS_LEGACY)
@@ -121,23 +115,45 @@ export async function listPrimaryImagesForProductIds(
     return ((data ?? []) as Omit<ProductImageRow, "focal_x" | "focal_y">[]).map(withDefaultFocal);
   }
 
+  const withFocal = await loadChunkWithFocal();
+  return withFocal === "focal_unavailable" ? loadChunkLegacy() : withFocal;
+}
+
+/** All images per product (batched), ordered by display_order. */
+export async function listProductImagesForProductIds(
+  supabase: SupabaseClient,
+  productIds: string[],
+): Promise<Map<string, ProductImageRow[]>> {
+  const map = new Map<string, ProductImageRow[]>();
+  if (productIds.length === 0) return map;
+
+  const uniqueIds = [...new Set(productIds)];
+
   for (let i = 0; i < uniqueIds.length; i += PRODUCT_ID_CHUNK) {
     const chunk = uniqueIds.slice(i, i + PRODUCT_ID_CHUNK);
-    const withFocal = await loadChunkWithFocal(chunk);
-    const rows = withFocal === "focal_unavailable" ? await loadChunkLegacy(chunk) : withFocal;
+    const rows = await loadProductImagesChunk(supabase, chunk);
 
-    const byProduct = new Map<string, ProductImageRow[]>();
     for (const row of rows) {
-      const list = byProduct.get(row.product_id) ?? [];
+      const list = map.get(row.product_id) ?? [];
       list.push(row);
-      byProduct.set(row.product_id, list);
-    }
-    for (const [productId, images] of byProduct) {
-      const picked = pickPrimaryImage(images);
-      if (picked) map.set(productId, picked);
+      map.set(row.product_id, list);
     }
   }
 
+  return map;
+}
+
+/** One query (per chunk) for list cards — primary image per product. */
+export async function listPrimaryImagesForProductIds(
+  supabase: SupabaseClient,
+  productIds: string[],
+): Promise<Map<string, ProductImageRow>> {
+  const grouped = await listProductImagesForProductIds(supabase, productIds);
+  const map = new Map<string, ProductImageRow>();
+  for (const [productId, images] of grouped) {
+    const picked = pickPrimaryImage(images);
+    if (picked) map.set(productId, picked);
+  }
   return map;
 }
 

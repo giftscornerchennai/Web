@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { collectionSeoForSlug } from "@/lib/seo/collections";
+import { CategoryPageHeading } from "@/components/customer/CategoryPageHeading";
 import { buildCategoryMetadata, categoryPageIntroFallback } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { getStorefrontCategoriesSafe } from "@/services/storefront.service";
@@ -133,10 +133,8 @@ async function CategoryPageHeader({ params }: Pick<PageProps, "params">) {
       <JsonLd data={breadcrumbSchema} />
     <Container className="pb-6 pt-10 sm:pt-12">
       <Breadcrumbs items={breadcrumbItems} className="mb-4" />
-      <h1 className="text-display text-3xl">
-        {collectionSeoForSlug(category.slug)?.metaTitle ?? `${category.name} return gifts`}
-      </h1>
-      <p className="text-lead mt-2 max-w-2xl">
+      <CategoryPageHeading name={category.name} slug={category.slug} />
+      <p className="text-caption mt-2 max-w-2xl text-sm leading-relaxed sm:text-base">
         {categoryPageIntroFallback({
           name: category.name,
           slug: category.slug,

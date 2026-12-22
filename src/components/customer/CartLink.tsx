@@ -17,7 +17,7 @@ export function CartLink({ className }: CartLinkProps) {
     <Link
       href="/cart"
       className={cn(
-        "relative inline-flex items-center justify-center rounded-lg p-2 text-brand-text",
+        "relative inline-flex items-center justify-center rounded-lg p-0 text-brand-text",
         "hover:bg-brand-muted/80",
         className,
       )}

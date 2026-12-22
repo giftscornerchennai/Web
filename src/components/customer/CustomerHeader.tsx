@@ -43,8 +43,17 @@ function MenuIcon({ open }: { open: boolean }) {
 
 export function CustomerHeader({ categories }: CustomerHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [overlayTop, setOverlayTop] = useState(0);
   const topBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (mobileSearchOpen) setMenuOpen(false);
+  }, [mobileSearchOpen]);
+
+  useEffect(() => {
+    if (menuOpen) setMobileSearchOpen(false);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -102,16 +111,23 @@ export function CustomerHeader({ categories }: CustomerHeaderProps) {
       <div
         ref={topBarRef}
         className={cn(
-          "relative z-[70] mx-auto flex max-w-7xl items-center justify-between gap-3 bg-brand-card px-4 py-3 sm:px-6 lg:gap-6 lg:py-4",
+          "relative z-[70] mx-auto flex max-w-7xl items-center justify-between gap-2 bg-brand-card px-4 py-2.5 sm:px-6 md:gap-3 md:py-3 lg:gap-6 lg:py-4",
+          "min-h-14 md:min-h-[4.5rem]",
           menuOpen && "md:bg-transparent",
         )}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-1 md:flex-initial">
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-1 md:flex-initial",
+            mobileSearchOpen ? "hidden md:flex" : "flex-1",
+          )}
+        >
           <button
             type="button"
             className={cn(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-brand-text",
+              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-brand-text md:h-11 md:w-11",
               "hover:bg-brand-muted/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary md:hidden",
+              mobileSearchOpen && "hidden",
             )}
             aria-expanded={menuOpen}
             aria-controls="mobile-main-nav"
@@ -122,7 +138,10 @@ export function CustomerHeader({ categories }: CustomerHeaderProps) {
           </button>
           <Link
             href="/"
-            className="min-w-0 max-w-[min(100%,14rem)] shrink rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:max-w-[16rem] md:max-w-[18rem]"
+            className={cn(
+              "min-w-0 max-w-[min(100%,14rem)] shrink rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:max-w-[16rem] md:max-w-[18rem]",
+              mobileSearchOpen && "hidden md:block",
+            )}
           >
             <Image
               src={siteConfig.headerLogoSrc}
@@ -136,21 +155,42 @@ export function CustomerHeader({ categories }: CustomerHeaderProps) {
           </Link>
         </div>
 
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 items-center md:hidden",
+            !mobileSearchOpen && "hidden",
+          )}
+        >
+          <HeaderSearch
+            collapsible
+            expanded={mobileSearchOpen}
+            onExpandedChange={setMobileSearchOpen}
+            onAfterSubmit={() => {
+              setMenuOpen(false);
+              setMobileSearchOpen(false);
+            }}
+            className="w-full"
+          />
+        </div>
+
         <nav aria-label="Storefront" className="hidden md:block">
           <CustomerMainNav categories={categories} layout="row" />
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <div className="md:hidden">
-            <HeaderSearch
-              collapsible
-              onAfterSubmit={() => setMenuOpen(false)}
-            />
-          </div>
+          {!mobileSearchOpen ? (
+            <div className="md:hidden">
+              <HeaderSearch
+                collapsible
+                expanded={false}
+                onExpandedChange={setMobileSearchOpen}
+              />
+            </div>
+          ) : null}
           <div className="hidden md:block">
             <HeaderSearch />
           </div>
-          <CartLink className="shrink-0" />
+          <CartLink className="h-10 w-10 shrink-0 md:h-11 md:w-11" />
         </div>
       </div>
 

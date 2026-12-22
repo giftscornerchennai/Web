@@ -1,6 +1,6 @@
 # Storefront SEO verification
 
-Set **`NEXT_PUBLIC_SITE_URL`** in Netlify to your canonical customer domain (e.g. `https://www.giftscornerchennai.in`) before relying on canonical tags and sitemap URLs.
+Set **`NEXT_PUBLIC_SITE_URL`** in Netlify to `https://www.giftscornerchennai.in` so canonical tags, `metadataBase`, sitemap, and `robots.txt` match Search Console. Production builds also default to that origin when the variable is unset (avoids `*.netlify.app` in canonicals).
 
 ## Google Search Console
 
@@ -21,7 +21,7 @@ Open each URL → **View page source** (or DevTools) and confirm:
 | `/` | `Giftscornerchennai \| Customised Return Gifts in Chennai` (absolute, no duplicate suffix) | Mentions Chennai, occasions, Tamil Nadu | `https://YOUR-DOMAIN/` |
 | `/shop` | `All products — return gifts in Chennai \| Giftscornerchennai` | Regional + occasion browsing copy | `https://YOUR-DOMAIN/shop` |
 | `/categories` | `Return gift categories \| …` | Categories + regional line | `https://YOUR-DOMAIN/categories` |
-| `/category/{slug}` | Category-specific (or planned collection title from `collections.ts`) | CMS description or fallback | `https://YOUR-DOMAIN/category/{slug}` |
+| `/category/{slug}` | From [`category-seo.ts`](../src/lib/seo/category-seo.ts) or CMS | CMS description or curated meta | `https://www.giftscornerchennai.in/category/{slug}` |
 | `/product/{slug}` | Product name \| site | Short description or Chennai fallback | `https://YOUR-DOMAIN/product/{slug}` |
 
 Homepage should also show a visible intro block below the hero (regional + occasion text).

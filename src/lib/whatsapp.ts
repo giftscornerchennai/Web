@@ -25,6 +25,21 @@ export function buildGeneralEnquiryUrl(): string {
   );
 }
 
+export function buildBulkEventQuoteMessage(): string {
+  return [
+    "Hi Gifts Corner Chennai!",
+    "I'm planning an event and need a bulk quote (wedding / upanayanam / baby shower / corporate or other).",
+    "Guest count / quantity:",
+    "Event date:",
+    "Budget range (optional):",
+    "Please share curated catalog options and MOQ pricing. Thank you!",
+  ].join("\n");
+}
+
+export function buildBulkEventQuoteUrl(): string {
+  return buildWhatsAppUrl(buildBulkEventQuoteMessage());
+}
+
 export type ProductEnquiryParams = {
   productName: string;
   productSlug: string;

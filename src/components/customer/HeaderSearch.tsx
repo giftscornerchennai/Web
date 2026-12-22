@@ -6,8 +6,12 @@ import { cn } from "@/lib/cn";
 
 type HeaderSearchProps = {
   onAfterSubmit?: () => void;
-  /** Mobile: icon toggles the field; desktop/tablet keeps the field visible. */
+  /** Mobile: icon toggles the field; desktop keeps the field visible. */
   collapsible?: boolean;
+  /** Controlled expand state (mobile header bar). */
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
+  className?: string;
 };
 
 function SearchIcon() {
@@ -19,44 +23,65 @@ function SearchIcon() {
   );
 }
 
-export function HeaderSearch({ onAfterSubmit, collapsible = false }: HeaderSearchProps) {
+export function HeaderSearch({
+  onAfterSubmit,
+  collapsible = false,
+  expanded: expandedProp,
+  onExpandedChange,
+  className,
+}: HeaderSearchProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [expandedInternal, setExpandedInternal] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldId = useId().replace(/:/g, "");
 
+  const controlled = expandedProp !== undefined;
+  const expanded = controlled ? expandedProp : expandedInternal;
+
+  function setExpanded(next: boolean) {
+    if (!controlled) setExpandedInternal(next);
+    onExpandedChange?.(next);
+  }
+
   useEffect(() => {
-    if (!collapsible || !open) return;
+    if (!collapsible || !expanded) return;
     const frame = window.requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [collapsible, open]);
+  }, [collapsible, expanded]);
 
   useEffect(() => {
-    if (!collapsible || !open) return;
+    if (!collapsible || !expanded) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") setExpanded(false);
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [collapsible, open]);
+  }, [collapsible, expanded]);
 
   function submitSearch(form: HTMLFormElement) {
     const fd = new FormData(form);
     const q = String(fd.get("q") ?? "").trim();
     router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
     onAfterSubmit?.();
-    if (collapsible) setOpen(false);
+    if (collapsible) setExpanded(false);
   }
 
-  const formClassName = collapsible
-    ? "flex w-[min(calc(100vw-2rem),20rem)] items-center gap-2 rounded-lg border border-brand-border bg-brand-card p-1.5 shadow-brand-soft"
-    : "flex w-full max-w-xs items-center gap-2";
+  const compactBar = collapsible;
+
+  const formClassName = compactBar
+    ? "flex h-10 w-full min-w-0 items-center gap-1"
+    : "flex h-11 w-full max-w-xs min-w-0 items-center";
+
+  const inputClassName = cn(
+    "min-w-0 w-full rounded-lg border border-brand-border bg-brand-page text-sm outline-none focus:border-brand-primary",
+    compactBar ? "h-10 flex-1 px-2.5 py-0 text-[0.8125rem]" : "h-11 py-0 pl-10 pr-3",
+  );
 
   const searchForm = (
     <form
-      className={formClassName}
+      className={cn(formClassName, className)}
       onSubmit={(e) => {
         e.preventDefault();
         submitSearch(e.currentTarget);
@@ -65,20 +90,52 @@ export function HeaderSearch({ onAfterSubmit, collapsible = false }: HeaderSearc
       <label htmlFor={fieldId} className="sr-only">
         Search products
       </label>
-      <input
-        ref={inputRef}
-        id={fieldId}
-        name="q"
-        type="search"
-        placeholder="Search…"
-        className="min-w-0 flex-1 rounded-md border border-brand-border bg-brand-page px-3 py-2 text-sm"
-      />
+      {compactBar ? (
+        <span
+          className="pointer-events-none hidden shrink-0 text-brand-text-muted sm:inline-flex"
+          aria-hidden
+        >
+          <SearchIcon />
+        </span>
+      ) : null}
+      {compactBar ? (
+        <input
+          ref={inputRef}
+          id={fieldId}
+          name="q"
+          type="search"
+          placeholder="Search products…"
+          className={inputClassName}
+          autoComplete="off"
+        />
+      ) : (
+        <div className="relative min-w-0 flex-1">
+          <span
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-brand-text-muted"
+            aria-hidden
+          >
+            <SearchIcon />
+          </span>
+          <input
+            ref={inputRef}
+            id={fieldId}
+            name="q"
+            type="search"
+            placeholder="Search products…"
+            className={inputClassName}
+            autoComplete="off"
+          />
+        </div>
+      )}
       {collapsible ? (
         <button
           type="button"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-brand-text-muted hover:bg-brand-muted hover:text-brand-text"
+          className={cn(
+            "inline-flex shrink-0 items-center justify-center rounded-lg text-brand-text-muted hover:bg-brand-muted/80 hover:text-brand-text",
+            compactBar ? "h-10 w-10" : "h-11 w-11",
+          )}
           aria-label="Close search"
-          onClick={() => setOpen(false)}
+          onClick={() => setExpanded(false)}
         >
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none">
             <path
@@ -97,24 +154,23 @@ export function HeaderSearch({ onAfterSubmit, collapsible = false }: HeaderSearc
     return searchForm;
   }
 
+  if (expanded) {
+    return searchForm;
+  }
+
   return (
-    <div className="relative flex items-center">
-      {!open ? (
-        <button
-          type="button"
-          className={cn(
-            "inline-flex h-11 w-11 items-center justify-center rounded-lg text-brand-text",
-            "hover:bg-brand-muted/80",
-          )}
-          aria-label="Search products"
-          aria-expanded={false}
-          onClick={() => setOpen(true)}
-        >
-          <SearchIcon />
-        </button>
-      ) : (
-        <div className="absolute right-0 top-0 z-50">{searchForm}</div>
+    <button
+      type="button"
+      className={cn(
+        "inline-flex h-10 w-10 items-center justify-center rounded-lg text-brand-text",
+        "hover:bg-brand-muted/80",
+        className,
       )}
-    </div>
+      aria-label="Search products"
+      aria-expanded={false}
+      onClick={() => setExpanded(true)}
+    >
+      <SearchIcon />
+    </button>
   );
 }

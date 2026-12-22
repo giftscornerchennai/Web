@@ -1,11 +1,28 @@
+const LIVE_CANONICAL_ORIGIN = "https://www.giftscornerchennai.in";
+
 /**
  * Canonical public origin for SEO (sitemap, metadataBase, JSON-LD).
  * Prefer NEXT_PUBLIC_SITE_URL when the production domain is known.
- * Falls back to NEXT_PUBLIC_CUSTOMER_URL for local / staging.
+ * Production builds fall back to the live custom domain (not Netlify preview URLs).
  */
 export function getCanonicalSiteUrl(): string {
   const fromSite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (fromSite) return stripTrailingSlash(fromSite);
+
+  if (process.env.NODE_ENV === "production") {
+    const fromCustomer = process.env.NEXT_PUBLIC_CUSTOMER_URL?.trim();
+    if (fromCustomer) {
+      try {
+        const host = new URL(fromCustomer).hostname.toLowerCase();
+        if (host === "www.giftscornerchennai.in" || host === "giftscornerchennai.in") {
+          return stripTrailingSlash(fromCustomer);
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    return LIVE_CANONICAL_ORIGIN;
+  }
 
   const fromCustomer = process.env.NEXT_PUBLIC_CUSTOMER_URL?.trim();
   if (fromCustomer) return stripTrailingSlash(fromCustomer);

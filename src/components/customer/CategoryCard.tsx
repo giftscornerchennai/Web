@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Category } from "@/types/catalog";
+import { categoryImageAlt } from "@/lib/seo/category-seo";
 import { ImageWatermark } from "@/components/ui/ImageWatermark";
 import { cn } from "@/lib/cn";
 
@@ -25,7 +26,7 @@ export function CategoryCard({ category }: CategoryCardProps) {
             <>
               <img
                 src={category.imageUrl}
-                alt={`${category.name} return gifts`}
+                alt={categoryImageAlt(category.slug, category.name)}
                 className={cn("h-full w-full object-cover", imageZoomOnHover)}
               />
               <ImageWatermark />

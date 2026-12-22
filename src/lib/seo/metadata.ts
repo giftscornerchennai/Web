@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { categorySeoForSlug } from "@/lib/seo/category-seo";
 import { collectionSeoForSlug } from "@/lib/seo/collections";
 import { regionalServiceLine, seoConfig } from "@/lib/seo/config";
 import { absoluteUrl, isNonLocalCanonicalOrigin } from "@/lib/seo/site-url";
@@ -87,9 +88,19 @@ export function categoryPageIntroFallback(category: {
   description: string | null;
 }): string {
   if (category.description?.trim()) return category.description.trim();
+  const curated = categorySeoForSlug(category.slug);
+  if (curated?.intro) return curated.intro;
   const planned = collectionSeoForSlug(category.slug);
   if (planned?.introFallback) return planned.introFallback;
   return `Explore ${category.name} return gifts and party favours for events in Chennai. ${regionalServiceLine}`;
+}
+
+export function categoryPageH1(category: { name: string; slug: string }): string {
+  const curated = categorySeoForSlug(category.slug);
+  if (curated?.h1) return curated.h1;
+  const planned = collectionSeoForSlug(category.slug);
+  if (planned?.metaTitle) return planned.metaTitle;
+  return `${category.name} return gifts`;
 }
 
 export function buildCategoryMetadata(category: {
@@ -98,10 +109,13 @@ export function buildCategoryMetadata(category: {
   description: string | null;
   imageUrl?: string | null;
 }): Metadata {
+  const curated = categorySeoForSlug(category.slug);
   const planned = collectionSeoForSlug(category.slug);
-  const title = planned?.metaTitle ?? `${category.name} return gifts`;
+  const title =
+    curated?.metaTitle ?? planned?.metaTitle ?? `${category.name} return gifts in Chennai`;
   const description =
     category.description?.trim() ||
+    curated?.metaDescription ||
     planned?.metaDescription ||
     defaultCategoryDescription(category.name);
 

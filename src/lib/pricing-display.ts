@@ -64,9 +64,24 @@ export function tierForQuantity(tiers: PricingTier[], quantity: number): Pricing
   );
 }
 
-/** Four quick-pick quantities: starts at MOQ, then +step (50 pcs) for each chip. */
-export function quantityPresets(moq: number, count = 4): number[] {
+/**
+ * Quick-pick quantity chips: MOQ first, then 50 pcs when MOQ is below 50, then +50 pcs per chip.
+ * e.g. MOQ 30 → 30, 50, 100, 150, 200 · MOQ 50 → 50, 100, 150, 200, 250
+ */
+export function quantityPresets(moq: number, count = 5): number[] {
   const start = Math.max(1, Math.round(moq));
   const step = 50;
-  return Array.from({ length: Math.max(1, count) }, (_, index) => start + index * step);
+  const presets: number[] = [start];
+
+  if (start < step) {
+    presets.push(step);
+  }
+
+  let next = presets[presets.length - 1]! + step;
+  while (presets.length < Math.max(1, count)) {
+    presets.push(next);
+    next += step;
+  }
+
+  return presets;
 }

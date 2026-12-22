@@ -149,7 +149,8 @@ Help Google and customers match **Chennai**, **Tamil Nadu / South Tamil Nadu**, 
 
 - Use clear **slugs** when creating collections, e.g. `return-gifts-under-99`, `baby-shower-combos`, `house-warming-combos`.
 - Fill the **description** field with 2–3 sentences: occasion + customised/bulk MOQ + Chennai/Tamil Nadu delivery on enquiry.
-- Planned slugs have extra title/intro copy in [`src/lib/seo/collections.ts`](../src/lib/seo/collections.ts) until you add a full CMS description.
+- Live material categories (stainless steel, brass, bottles, etc.) have curated titles and intros in [`src/lib/seo/category-seo.ts`](../src/lib/seo/category-seo.ts) when the description field is **empty**. Filling **description** in admin overrides the visible intro and meta description for that category.
+- Planned combo slugs use [`src/lib/seo/collections.ts`](../src/lib/seo/collections.ts).
 
 **Example category description (baby shower combos):**
 

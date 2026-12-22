@@ -12,6 +12,17 @@ https://YOUR-DOMAIN/sitemap.xml
 
 (`robots.txt` references the same URL.)
 
+## Favicon in Google search results
+
+Google shows the **site icon** from your live domain (square mark, not the wide header wordmark). This repo uses [`public/brand/logo.png`](../public/brand/logo.png) (1024×1024) plus generated `favicon-48.png` / `app/icon.png`.
+
+After deploy on **`https://www.giftscornerchennai.in`**:
+
+1. Open `https://www.giftscornerchennai.in/favicon.ico` and `/favicon-48.png` — both should show your brand icon, not Netlify.
+2. View source on `/` — confirm `<link rel="icon" …>` URLs use your custom domain.
+3. In Search Console, prefer the **www** property; remove or redirect old `*.netlify.app` URLs so Google stops showing the Netlify icon on those results.
+4. Favicon updates can take **days to weeks** to refresh in search; use URL inspection → **Request indexing** on the homepage after deploy.
+
 ## Post-deploy spot-check (manual)
 
 Open each URL → **View page source** (or DevTools) and confirm:

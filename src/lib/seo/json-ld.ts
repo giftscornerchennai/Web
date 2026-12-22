@@ -1,6 +1,15 @@
+import { siteConfig } from "@/config/site";
 import { seoConfig } from "@/lib/seo/config";
 import { absoluteUrl } from "@/lib/seo/site-url";
 import type { AvailabilityStatus } from "@/types/database";
+
+const organizationLogo = {
+  "@type": "ImageObject" as const,
+  url: absoluteUrl(siteConfig.faviconIconSrc),
+  width: 1024,
+  height: 1024,
+  caption: siteConfig.logoAlt,
+};
 
 export function organizationJsonLd() {
   return {
@@ -10,6 +19,8 @@ export function organizationJsonLd() {
     alternateName: seoConfig.siteName,
     description: seoConfig.homeDescription,
     url: absoluteUrl("/"),
+    logo: organizationLogo,
+    image: organizationLogo.url,
     sameAs: [seoConfig.instagramUrl],
     areaServed: [
       { "@type": "City", name: "Chennai" },
@@ -35,6 +46,7 @@ export function webSiteJsonLd() {
     publisher: {
       "@type": "Organization",
       name: seoConfig.legalName,
+      logo: organizationLogo,
     },
   };
 }

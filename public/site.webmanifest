@@ -1,0 +1,22 @@
+{
+  "name": "Giftscornerchennai",
+  "short_name": "Gifts Corner",
+  "icons": [
+    {
+      "src": "/favicon-48.png",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/site-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "theme_color": "#8E5132",
+  "background_color": "#ffffff",
+  "display": "browser",
+  "start_url": "/"
+}

@@ -1,0 +1,21 @@
+[build]
+  command = "npm run build"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Google reads /favicon.ico for the hostname in search results — cache but allow refresh.
+[[headers]]
+  for = "/favicon.ico"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/favicon-48.png"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/brand/site-icon.png"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"

@@ -21,7 +21,9 @@ After deploy on **`https://www.giftscornerchennai.in`**:
 1. Open `https://www.giftscornerchennai.in/favicon.ico` and `/favicon-48.png` — both should show your brand icon, not Netlify.
 2. View source on `/` — confirm `<link rel="icon" …>` URLs use your custom domain.
 3. In Search Console, prefer the **www** property; remove or redirect old `*.netlify.app` URLs so Google stops showing the Netlify icon on those results.
-4. Favicon updates can take **days to weeks** to refresh in search; use URL inspection → **Request indexing** on the homepage after deploy.
+4. Search results often show the **apex** host (`giftscornerchennai.in`). Icon `<link>` tags use **absolute** `https://www.giftscornerchennai.in/...` URLs so Google fetches the gift-box mark, not a cached Netlify default.
+5. In Search Console, add **both** URL-prefix properties `https://giftscornerchennai.in/` and `https://www.giftscornerchennai.in/`, then **URL inspection** → **Request indexing** on each homepage. SERP icon updates often take **several days** after Google recrawls (their cache is separate from your browser tab).
+6. Optional: Netlify → **Project configuration → General → Powered by Netlify badge → Off** (if your plan allows) so visitors do not see Netlify chrome; this does not replace favicon work but keeps branding consistent.
 
 ## Post-deploy spot-check (manual)
 

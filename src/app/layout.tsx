@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Open_Sans } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
-import { getCanonicalSiteUrl } from "@/lib/seo/site-url";
+import { absoluteUrl, getCanonicalSiteUrl } from "@/lib/seo/site-url";
 import { seoConfig } from "@/lib/seo/config";
 
 const openSans = Open_Sans({
@@ -22,13 +22,20 @@ export const metadata: Metadata = {
     template: `%s | ${seoConfig.siteName}`,
   },
   description: seoConfig.defaultDescription,
+  manifest: absoluteUrl("/site.webmanifest"),
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
-      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+      { url: absoluteUrl("/favicon-48.png"), sizes: "48x48", type: "image/png" },
+      { url: absoluteUrl("/favicon.ico"), sizes: "48x48", type: "image/x-icon" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-    shortcut: "/favicon.ico",
+    apple: [
+      {
+        url: absoluteUrl("/apple-touch-icon.png"),
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+    shortcut: absoluteUrl("/favicon-48.png"),
   },
   openGraph: {
     title: seoConfig.siteName,
@@ -37,7 +44,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: siteConfig.faviconIconSrc,
+        url: absoluteUrl(siteConfig.faviconIconSrc),
         width: 512,
         height: 512,
         alt: siteConfig.logoAlt,
@@ -56,8 +63,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const favicon48 = absoluteUrl("/favicon-48.png");
+
   return (
     <html lang="en" className={`${openSans.variable} h-full antialiased`}>
+      <head>
+        {/* Google SERP favicon: stable absolute URL + gift-box PNG (see site-icon.png). */}
+        <link rel="icon" type="image/png" sizes="48x48" href={favicon48} />
+      </head>
       <body className="min-h-full bg-brand-page text-brand-text">{children}</body>
     </html>
   );

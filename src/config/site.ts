@@ -11,8 +11,8 @@ export const allProductsLabel = "All products";
 export const siteConfig = {
   name: "Giftscornerchennai",
   logoSrc: "/brand/logo.png",
-  /** Square mark only (no wordmark) — favicon, Apple touch, Google SERP / Organization logo */
-  faviconIconSrc: "/brand/logo.png",
+  /** Square gift-box mark only — favicon, Apple touch, Google SERP / Organization logo */
+  faviconIconSrc: "/brand/site-icon.png",
   /** Wide header lockup (icon + Giftscornerchennai wordmark). Source 704×100; scales by height. */
   headerLogoSrc: "/brand/header-logo.png",
   headerLogoWidth: 704,

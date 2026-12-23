@@ -6,8 +6,8 @@ import type { AvailabilityStatus } from "@/types/database";
 const organizationLogo = {
   "@type": "ImageObject" as const,
   url: absoluteUrl(siteConfig.faviconIconSrc),
-  width: 1024,
-  height: 1024,
+  width: 512,
+  height: 512,
   caption: siteConfig.logoAlt,
 };
 

@@ -24,12 +24,11 @@ export const metadata: Metadata = {
   description: seoConfig.defaultDescription,
   icons: {
     icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
       { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
-      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: siteConfig.faviconIconSrc, sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-    shortcut: "/favicon-48.png",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/favicon.ico",
   },
   openGraph: {
     title: seoConfig.siteName,
@@ -39,8 +38,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: siteConfig.faviconIconSrc,
-        width: 1024,
-        height: 1024,
+        width: 512,
+        height: 512,
         alt: siteConfig.logoAlt,
       },
     ],

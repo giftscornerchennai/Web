@@ -5,6 +5,7 @@ import {
   adminPublicUrl,
   customerPublicUrl,
   getHostKind,
+  normalizeHostname,
   publicPathFromAdminPath,
 } from "@/config/hosts";
 import { isAdminUser } from "@/lib/auth/admin-client";
@@ -23,6 +24,26 @@ function redirectToCustomerHost(request: NextRequest, path: string) {
   return NextResponse.redirect(url);
 }
 
+/** Netlify preview hostnames keep the platform favicon in Google if indexed — redirect to canonical. */
+function redirectNetlifyHostToCanonical(request: NextRequest): NextResponse | null {
+  if (process.env.NODE_ENV !== "production") return null;
+  const host = normalizeHostname(request.headers.get("host"));
+  if (!host.endsWith(".netlify.app")) return null;
+
+  const fallback = "https://www.giftscornerchennai.in";
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || fallback;
+  try {
+    const target = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    const url = request.nextUrl.clone();
+    url.protocol = target.protocol;
+    url.host = target.host;
+    return NextResponse.redirect(url, 301);
+  } catch {
+    const url = new URL(request.nextUrl.pathname + request.nextUrl.search, fallback);
+    return NextResponse.redirect(url, 301);
+  }
+}
+
 export async function middleware(request: NextRequest) {
   const hostKind = getHostKind(request);
   const { pathname } = request.nextUrl;
@@ -30,6 +51,9 @@ export async function middleware(request: NextRequest) {
   if (pathname === "/api/supabase/health") {
     return NextResponse.next({ request });
   }
+
+  const netlifyRedirect = redirectNetlifyHostToCanonical(request);
+  if (netlifyRedirect) return netlifyRedirect;
 
   if (hostKind === "customer") {
     if (pathname.startsWith(CUSTOMER_BLOCKED_PREFIX)) {

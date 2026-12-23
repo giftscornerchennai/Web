@@ -14,7 +14,7 @@ https://YOUR-DOMAIN/sitemap.xml
 
 ## Favicon in Google search results
 
-Google shows the **site icon** from your live domain (square gift-box mark only — not the wide header wordmark or full `logo.png` lockup). Sources: [`public/brand/site-icon.png`](../public/brand/site-icon.png) (from `logo-mark.png`), [`public/favicon.ico`](../public/favicon.ico), and `favicon-48.png`.
+Google shows the **site icon** from your live domain (square gift-box mark on **white**, not black). Sources: [`public/brand/site-icon.png`](../public/brand/site-icon.png) (cropped from [`logo-source.pdf`](../public/brand/logo-source.pdf)), [`public/favicon.ico`](../public/favicon.ico), and `favicon-48.png`. To refresh after a new PDF: `node scripts/regenerate-favicon-from-pdf.mjs`.
 
 After deploy on **`https://www.giftscornerchennai.in`**:
 

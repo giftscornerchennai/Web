@@ -36,8 +36,14 @@ function stripTrailingSlash(url: string): string {
 
 export function absoluteUrl(pathname: string): string {
   const base = getCanonicalSiteUrl();
-  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  return `${base}${path}`;
+  const raw = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  const qIndex = raw.indexOf("?");
+  if (qIndex === -1) {
+    return `${base}${raw}`;
+  }
+  const path = raw.slice(0, qIndex);
+  const query = raw.slice(qIndex + 1);
+  return query ? `${base}${path}?${query}` : `${base}${path}`;
 }
 
 /** True when the canonical origin is not localhost (suitable for prod-style canonical tags). */

@@ -39,6 +39,10 @@ Open each URL → **View page source** (or DevTools) and confirm:
 
 Homepage should also show a visible intro block below the hero (regional + occasion text).
 
+## Listing URLs (pagination, search, sort)
+
+Milestone 9.1 rules are documented in [MILESTONE9_1.md](./MILESTONE9_1.md). After deploy, confirm canonical and `robots` meta on paginated shop/category URLs and `noindex,follow` on `?q=` search URLs.
+
 ## Structured data
 
 - **Home / all customer pages:** Organization + WebSite JSON-LD (`areaServed`: Chennai, Tamil Nadu).

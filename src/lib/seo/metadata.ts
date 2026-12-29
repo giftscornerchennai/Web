@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { categorySeoForSlug } from "@/lib/seo/category-seo";
 import { collectionSeoForSlug } from "@/lib/seo/collections";
 import { regionalServiceLine, seoConfig } from "@/lib/seo/config";
+import {
+  buildListingCanonicalPath,
+  shouldNoindexListing,
+  type ParsedListingParams,
+} from "@/lib/seo/listing-params";
 import { absoluteUrl, isNonLocalCanonicalOrigin } from "@/lib/seo/site-url";
 
 type PageMetaInput = {
@@ -101,6 +106,62 @@ export function categoryPageH1(category: { name: string; slug: string }): string
   const planned = collectionSeoForSlug(category.slug);
   if (planned?.metaTitle) return planned.metaTitle;
   return `${category.name} return gifts`;
+}
+
+export function buildCategoryListingMetadata(
+  category: {
+    name: string;
+    slug: string;
+    description: string | null;
+    imageUrl?: string | null;
+  },
+  listing: ParsedListingParams,
+): Metadata {
+  const base = buildCategoryMetadata(category);
+  return applyListingSeoToMetadata(base, `/category/${category.slug}`, listing);
+}
+
+export function buildShopListingMetadata(
+  listing: ParsedListingParams,
+  options: { title: string; description: string },
+): Metadata {
+  const base = buildPageMetadata({
+    title: options.title,
+    description: options.description,
+    pathname: "/shop",
+  });
+  return applyListingSeoToMetadata(base, "/shop", listing);
+}
+
+function applyListingSeoToMetadata(
+  base: Metadata,
+  basePath: string,
+  listing: ParsedListingParams,
+): Metadata {
+  const canonicalPath = buildListingCanonicalPath(basePath, listing);
+  const canonical = absoluteUrl(canonicalPath);
+  const noIndex = shouldNoindexListing(listing);
+
+  const next: Metadata = {
+    ...base,
+    ...(isNonLocalCanonicalOrigin()
+      ? {
+          alternates: { canonical },
+        }
+      : {}),
+    openGraph: base.openGraph
+      ? {
+          ...base.openGraph,
+          url: canonical,
+        }
+      : base.openGraph,
+  };
+
+  if (noIndex) {
+    next.robots = { index: false, follow: true };
+  }
+
+  return next;
 }
 
 export function buildCategoryMetadata(category: {

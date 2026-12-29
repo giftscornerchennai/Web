@@ -22,7 +22,12 @@ type PageProps = {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getCachedStorefrontProductDetail(slug);
-  if (!product) return { title: "Product", robots: { index: false } };
+  if (!product) {
+    return {
+      title: "Page not found",
+      robots: { index: false, follow: true },
+    };
+  }
 
   const primary = product.images?.find((i) => i.isPrimary) ?? product.images?.[0];
   return buildProductMetadata({

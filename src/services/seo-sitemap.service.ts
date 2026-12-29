@@ -20,6 +20,27 @@ const STATIC_PATHS: SitemapUrl[] = [
   { url: absoluteUrl("/contact"), changeFrequency: "monthly", priority: 0.5 },
 ];
 
+const SITEMAP_BATCH_SIZE = 500;
+
+async function fetchAllPublishedProducts(
+  supabase: ReturnType<typeof createPublicReadClient>,
+) {
+  const products: Awaited<ReturnType<typeof listPublishedProductsForStorefront>> = [];
+  let offset = 0;
+  for (;;) {
+    const batch = await listPublishedProductsForStorefront(supabase, {
+      sort: "display_order",
+      limit: SITEMAP_BATCH_SIZE,
+      offset,
+    });
+    if (batch.length === 0) break;
+    products.push(...batch);
+    if (batch.length < SITEMAP_BATCH_SIZE) break;
+    offset += SITEMAP_BATCH_SIZE;
+  }
+  return products;
+}
+
 export async function buildSitemapUrls(): Promise<SitemapUrl[]> {
   const entries: SitemapUrl[] = [...STATIC_PATHS];
   const seen = new Set(entries.map((e) => e.url));
@@ -28,7 +49,7 @@ export async function buildSitemapUrls(): Promise<SitemapUrl[]> {
     const supabase = createPublicReadClient();
     const [categories, products] = await Promise.all([
       listActiveCategories(supabase, { lenient: true }),
-      listPublishedProductsForStorefront(supabase, { sort: "display_order" }),
+      fetchAllPublishedProducts(supabase),
     ]);
 
     for (const cat of categories) {
@@ -55,7 +76,8 @@ export async function buildSitemapUrls(): Promise<SitemapUrl[]> {
       });
     }
   } catch (error) {
-    console.error("[SEO] Sitemap: database error, serving static URLs only.", error);
+    console.error("[SEO] Sitemap: database error; refusing partial sitemap.", error);
+    throw error;
   }
 
   return entries;

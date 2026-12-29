@@ -10,6 +10,8 @@ import {
 } from "@/config/hosts";
 import { isAdminUser } from "@/lib/auth/admin-client";
 import { createMiddlewareClient } from "@/lib/supabase/middleware";
+import { isMissingCatalogueDetailPath } from "@/lib/seo/catalogue-slug-guard-edge";
+import { redirectCatalogueListingUrl } from "@/lib/seo/listing-middleware";
 
 const ADMIN_PUBLIC_PREFIX = "/admin";
 const CUSTOMER_BLOCKED_PREFIX = "/admin";
@@ -56,6 +58,24 @@ export async function middleware(request: NextRequest) {
   if (netlifyRedirect) return netlifyRedirect;
 
   if (hostKind === "customer") {
+    const listingRedirect = redirectCatalogueListingUrl(request);
+    if (listingRedirect) return listingRedirect;
+
+    if (request.method === "GET" || request.method === "HEAD") {
+      let missingDetail = false;
+      try {
+        missingDetail = await isMissingCatalogueDetailPath(pathname);
+      } catch {
+        missingDetail = false;
+      }
+      if (missingDetail) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/_not-found";
+        url.search = "";
+        return NextResponse.rewrite(url, { status: 404 });
+      }
+    }
+
     if (pathname.startsWith(CUSTOMER_BLOCKED_PREFIX)) {
       const publicPath = publicPathFromAdminPath(pathname);
       return redirectToAdminHost(request, publicPath);

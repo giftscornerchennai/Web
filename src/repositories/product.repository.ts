@@ -94,11 +94,14 @@ export async function listPublishedProductsForStorefront(
       }
 
       if (options.sort === "newest") {
-        query = query.order("created_at", { ascending: false });
+        query = query
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true });
       } else {
         query = query
           .order("display_order", { ascending: true })
-          .order("created_at", { ascending: false });
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true });
       }
 
       if (typeof options.limit === "number") {

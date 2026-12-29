@@ -130,6 +130,10 @@ Or locally: `npm run admin:promote -- your@email.com` (requires secret key in `.
 
 Image uploads show a setup banner when ImageKit vars are missing; products/categories still work.
 
+### Product images: download
+
+On **Products → Edit**, each image card has **Download**. It saves the original file from ImageKit to your computer (filename like `{product-slug}-primary.jpg` or `{product-slug}-2.webp`). The request runs through an admin-only API (`GET /api/product-images/{id}/download` on the admin host) so the browser can save the file reliably; you must be signed in as admin.
+
 ## Schema notes
 
 - **Tags:** not in M3 schema; use **Product type** (`product_type`) for grouping labels.
@@ -141,13 +145,48 @@ Image uploads show a setup banner when ImageKit vars are missing; products/categ
 - Admin role is read from JWT `app_metadata` in middleware and server actions.
 - Never put `IMAGEKIT_PRIVATE_KEY` or Supabase secret keys in `NEXT_PUBLIC_*`.
 
+## Header menus: Shop by occasion, Combos, and Categories
+
+The storefront header has **three** dropdowns. Slugs and labels are defined in [`src/config/shop-nav.ts`](../src/config/shop-nav.ts).
+
+| Menu | Purpose | Admin action |
+|------|---------|----------------|
+| **Shop by occasion** | Event-based shelves (wedding, baby shower, etc.) | Create category with **exact slug** below; assign products |
+| **Combos** | Price-band shelves (under ₹99 / ₹199 / ₹200+) | Same — assign products you want on each shelf |
+| **Categories** | Materials (steel, brass, bottles, …) | Existing material categories from admin |
+
+**Occasion slugs:** `baby-shower-return-gifts`, `house-warming-return-gifts`, `wedding-return-gifts`, `puberty-ceremony-return-gifts`, `upanayanam-return-gifts`, `wedding-anniversary-return-gifts`, `corporate-return-gifts`, `birthday-return-gifts`.
+
+**Combo slugs:** `return-gifts-under-99`, `return-gifts-under-199`, `return-gifts-200-and-above`.
+
+Products can belong to **multiple** categories (e.g. a bottle in **Bottles** and **Wedding return gifts**).
+
+Optional SQL seed (idempotent): [`supabase/migrations/20260325120000_occasion_combo_categories.sql`](../supabase/migrations/20260325120000_occasion_combo_categories.sql). Or create each row manually in **Categories → New** with matching slugs.
+
+Until a category exists and has published products, `/category/{slug}` shows an empty list (expected).
+
+### Grouped Categories screen (admin)
+
+**Admin → Categories** lists three sections:
+
+1. **Shop by occasion** — one row per header link (e.g. Baby shower return gifts). If status is **Not created**, click **Create** (or use **Create all missing menu categories** at the top).
+2. **Combos** — price-band shelves (under ₹99, under ₹199, ₹200+).
+3. **Materials** — everything else (Flask, Brass, …).
+
+**Example: add a product under Baby shower return gifts**
+
+1. Categories → **Create** on the Baby shower row (or bulk **Create all missing menu categories**).
+2. **Products** → edit a product → under **Categories**, open **Shop by occasion** and tick **Baby shower return gifts** (you can also tick Materials).
+3. Enable **Published** → Save.
+4. Storefront: **Shop by occasion → Baby shower return gifts** or `/category/baby-shower-return-gifts`.
+
 ## Storefront SEO copy (categories & products)
 
 Help Google and customers match **Chennai**, **Tamil Nadu / South Tamil Nadu**, and occasion searches (wedding, baby shower, house warming, budget under ₹99, combos).
 
 ### Categories
 
-- Use clear **slugs** when creating collections, e.g. `return-gifts-under-99`, `baby-shower-combos`, `house-warming-combos`.
+- Use clear **slugs** when creating collections. Occasion and combo slugs must match [`shop-nav.ts`](../src/config/shop-nav.ts); legacy examples include `baby-shower-combos`, `house-warming-combos`.
 - Fill the **description** field with 2–3 sentences: occasion + customised/bulk MOQ + Chennai/Tamil Nadu delivery on enquiry.
 - Live material categories (stainless steel, brass, bottles, etc.) have curated titles and intros in [`src/lib/seo/category-seo.ts`](../src/lib/seo/category-seo.ts) when the description field is **empty**. Filling **description** in admin overrides the visible intro and meta description for that category.
 - Planned combo slugs use [`src/lib/seo/collections.ts`](../src/lib/seo/collections.ts).

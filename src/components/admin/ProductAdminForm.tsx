@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { saveProductAction, type ActionState } from "@/app/admin/actions/products";
+import { partitionCategoriesForAdmin } from "@/config/shop-nav";
 import type { AdminProductDetail } from "@/types/admin-product";
 import type { CategoryRow, PricingTierRow, ProductImageRow } from "@/types/database";
 import { ProductImagesPanel } from "@/components/admin/ProductImagesPanel";
@@ -226,7 +227,7 @@ function ProductFormFields({
   );
 }
 
-function CategoryCheckboxes({
+function CategoryCheckboxList({
   categories,
   selected,
 }: {
@@ -234,7 +235,7 @@ function CategoryCheckboxes({
   selected: Set<string>;
 }) {
   if (categories.length === 0) {
-    return <p className="text-caption text-sm">Add a category first.</p>;
+    return <p className="text-caption text-sm">No categories in this group yet.</p>;
   }
   return (
     <ul className="grid gap-2 sm:grid-cols-2">
@@ -253,5 +254,44 @@ function CategoryCheckboxes({
         </li>
       ))}
     </ul>
+  );
+}
+
+function CategoryCheckboxes({
+  categories,
+  selected,
+}: {
+  categories: CategoryRow[];
+  selected: Set<string>;
+}) {
+  if (categories.length === 0) {
+    return <p className="text-caption text-sm">Add a category first.</p>;
+  }
+
+  const { occasions, combos, materials } = partitionCategoriesForAdmin(categories);
+  const occasionCats = occasions.map((r) => r.category).filter((c): c is CategoryRow => c != null);
+  const comboCats = combos.map((r) => r.category).filter((c): c is CategoryRow => c != null);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-text-muted">
+          Shop by occasion
+        </p>
+        <CategoryCheckboxList categories={occasionCats} selected={selected} />
+      </div>
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-text-muted">
+          Combos
+        </p>
+        <CategoryCheckboxList categories={comboCats} selected={selected} />
+      </div>
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-text-muted">
+          Materials
+        </p>
+        <CategoryCheckboxList categories={materials} selected={selected} />
+      </div>
+    </div>
   );
 }

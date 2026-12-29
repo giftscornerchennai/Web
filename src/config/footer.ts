@@ -1,8 +1,8 @@
-export type FooterOccasionLink = {
+import { categoryHref, combosNav, shopByOccasionNav } from "@/config/shop-nav";
+
+export type FooterNavLink = {
   label: string;
-  href?: string;
-  /** When true, render as non-link placeholder until combo category exists. */
-  comingSoon: boolean;
+  href: string;
 };
 
 export type FooterCompanyLink =
@@ -20,14 +20,15 @@ export const footerEventCta = {
     "Get custom bulk pricing and curated gift catalogs instantly on WhatsApp.",
 } as const;
 
-export const footerOccasionLinks: FooterOccasionLink[] = [
-  { label: "Wedding return gifts", comingSoon: true },
-  { label: "Housewarming / Grahapravesam", comingSoon: true },
-  { label: "Baby shower / Seemantham", comingSoon: true },
-  { label: "Upanayanam & festivals", comingSoon: true },
-  { label: "Corporate gifting", comingSoon: true },
-  { label: "Birthday & return gifts", comingSoon: true },
-];
+export const footerOccasionLinks: FooterNavLink[] = shopByOccasionNav.map((item) => ({
+  label: item.label,
+  href: categoryHref(item.slug),
+}));
+
+export const footerComboLinks: FooterNavLink[] = combosNav.map((item) => ({
+  label: item.label,
+  href: categoryHref(item.slug),
+}));
 
 export const footerCompanyLinks: FooterCompanyLink[] = [
   { label: "About our story", href: "/about" },

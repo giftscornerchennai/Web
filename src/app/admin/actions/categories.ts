@@ -8,10 +8,15 @@ import {
 } from "@/lib/storefront/revalidate-storefront";
 import {
   adminDeleteCategory,
+  adminSeedMenuCategories,
   adminUpsertCategory,
 } from "@/services/admin/category.service";
 
-export type ActionState = { error?: string; success?: boolean };
+export type ActionState = {
+  error?: string;
+  success?: boolean;
+  message?: string;
+};
 
 function readString(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -44,6 +49,26 @@ export async function saveCategoryAction(
     if (isAppError(error)) return { error: error.message };
     if (error instanceof Error) return { error: error.message };
     return { error: "Could not save category." };
+  }
+}
+
+export async function seedMenuCategoriesAction(
+  _prev: ActionState,
+  _formData: FormData,
+): Promise<ActionState> {
+  try {
+    const { created, skipped } = await adminSeedMenuCategories();
+    revalidatePath("/categories");
+    revalidateStorefrontCatalog();
+    const message =
+      created > 0
+        ? `Created ${created} menu categor${created === 1 ? "y" : "ies"}. ${skipped} already existed.`
+        : `All ${skipped} menu categories already exist in the database.`;
+    return { success: true, message };
+  } catch (error) {
+    if (isAppError(error)) return { error: error.message };
+    if (error instanceof Error) return { error: error.message };
+    return { error: "Could not create menu categories." };
   }
 }
 

@@ -79,6 +79,105 @@ export const categorySeoBySlug: Record<string, CategorySeoEntry> = {
     intro:
       "Shop insulated flask and vacuum gift sets—leak-proof, customisable, and available in bulk for weddings, housewarmings, baby showers, and birthdays.",
   },
+  "baby-shower-return-gifts": {
+    metaTitle: "Baby shower return gifts in Chennai",
+    metaDescription:
+      "Baby shower and seemantham return gifts in Chennai—custom labels, bulk MOQ tiers, and combo hampers. Tamil Nadu delivery confirmed per order on WhatsApp.",
+    h1: "Baby shower return gifts",
+    imageAlt: "Baby shower return gifts from Gifts Corner Chennai",
+    intro:
+      "Favours for seemantham and baby shower guest lists—bottles, bags, and combo sets with personalisation on select pieces. Chennai team; enquire for South Tamil Nadu.",
+  },
+  "house-warming-return-gifts": {
+    metaTitle: "House warming return gifts in Chennai",
+    metaDescription:
+      "Griha pravesh and house warming return gifts in Chennai—brass, steel, and combo favours with bulk pricing. Serving Tamil Nadu via WhatsApp enquiry.",
+    h1: "House warming return gifts",
+    imageAlt: "House warming return gifts for griha pravesh in Chennai",
+    intro:
+      "Thoughtful favours for house warming and griha pravesh—traditional and practical picks with clear MOQs. Custom packaging discussed on enquiry.",
+  },
+  "wedding-return-gifts": {
+    metaTitle: "Wedding return gifts in Chennai",
+    metaDescription:
+      "Wedding return gifts and nichayathartham favours in Chennai—bulk MOQ pricing, customisation, and pan-Tamil Nadu delivery on enquiry.",
+    h1: "Wedding return gifts",
+    imageAlt: "Wedding return gifts curated in Chennai",
+    intro:
+      "Curated wedding favours for large guest lists—steel, brass, bottles, and hampers with tiered pricing. Confirm designs and delivery on WhatsApp.",
+  },
+  "puberty-ceremony-return-gifts": {
+    metaTitle: "Puberty ceremony return gifts in Chennai",
+    metaDescription:
+      "Puberty ceremony (ritu shuddhi) return gifts in Chennai—traditional and contemporary favours with bulk MOQ. Tamil Nadu delivery on enquiry.",
+    h1: "Puberty ceremony return gifts",
+    imageAlt: "Puberty ceremony return gifts from Gifts Corner Chennai",
+    intro:
+      "Return gifts for puberty ceremony celebrations—meaningful favours with quantity pricing for family and community events across Tamil Nadu.",
+  },
+  "upanayanam-return-gifts": {
+    metaTitle: "Upanayanam return gifts in Chennai",
+    metaDescription:
+      "Upanayanam and sacred thread ceremony return gifts in Chennai—brass pooja items and traditional favours. Bulk orders across Tamil Nadu.",
+    h1: "Upanayanam return gifts",
+    imageAlt: "Upanayanam return gifts and pooja favours in Chennai",
+    intro:
+      "Traditional favours for upanayanam ceremonies—brass, kumkum sets, and curated combos with MOQ-friendly tiers. Enquire on WhatsApp.",
+  },
+  "wedding-anniversary-return-gifts": {
+    metaTitle: "Wedding anniversary return gifts in Chennai",
+    metaDescription:
+      "Wedding anniversary and milestone celebration return gifts in Chennai—personalised favours and bulk pricing. Tamil Nadu delivery on enquiry.",
+    h1: "Wedding anniversary return gifts",
+    imageAlt: "Wedding anniversary return gifts from Gifts Corner Chennai",
+    intro:
+      "Celebrate milestones with thoughtful return gifts—custom engraving and combo options for intimate or large gatherings in Chennai and Tamil Nadu.",
+  },
+  "corporate-return-gifts": {
+    metaTitle: "Corporate return gifts in Chennai",
+    metaDescription:
+      "Corporate gifting and event favours in Chennai—logo customisation, bulk MOQ, and practical steel, bottle, and bag picks. Pan-India shipping on enquiry.",
+    h1: "Corporate return gifts",
+    imageAlt: "Corporate return gifts and event favours from Gifts Corner Chennai",
+    intro:
+      "Employee events, conferences, and client gifts with branding options on select products. Chennai-based; confirm timelines and MOQ on WhatsApp.",
+  },
+  "birthday-return-gifts": {
+    metaTitle: "Birthday return gifts in Chennai",
+    metaDescription:
+      "Birthday party return gifts for kids and adults in Chennai—budget to premium picks under ₹99–₹200+ tiers. Bulk MOQ; Tamil Nadu delivery on enquiry.",
+    h1: "Birthday return gifts",
+    imageAlt: "Birthday party return gifts in Chennai",
+    intro:
+      "Party favours for birthdays at school, home, or venue—mix bottles, bags, and small combos with quantity pricing for every guest count.",
+  },
+  "return-gifts-under-99": {
+    metaTitle: "Return gifts under ₹99 in Chennai",
+    metaDescription:
+      "Affordable return gifts under ₹99 per piece in Chennai—budget party favours for weddings, birthdays, and bulk events. MOQ-friendly tiers; Tamil Nadu delivery.",
+    h1: "Return gifts under ₹99",
+    imageAlt: "Budget return gifts under ninety-nine rupees in Chennai",
+    intro:
+      "Value favours for large guest lists—assign products in this combo category in admin. Chennai-based; delivery across Tamil Nadu on enquiry.",
+  },
+  "return-gifts-under-199": {
+    metaTitle: "Return gifts under ₹199 in Chennai",
+    metaDescription:
+      "Return gifts under ₹199 per piece in Chennai—wedding, birthday, and event favours with bulk MOQ pricing. Tamil Nadu delivery on WhatsApp enquiry.",
+    h1: "Return gifts under ₹199",
+    imageAlt: "Return gifts under one ninety-nine rupees in Chennai",
+    intro:
+      "Mid-budget combo picks under ₹199 per piece—ideal when you want quality without premium pricing. Enquire for customisation and bulk tiers.",
+  },
+  "return-gifts-200-and-above": {
+    metaTitle: "Return gifts ₹200 and above in Chennai",
+    metaDescription:
+      "Premium return gifts from ₹200 per piece in Chennai—wedding, corporate, and celebration favours. Bulk MOQ and customisation; Tamil Nadu delivery.",
+    h1: "Return gifts ₹200 and above",
+    imageAlt: "Premium return gifts two hundred rupees and above in Chennai",
+    intro:
+      "Higher-value favours and hampers from ₹200 upward—curate this shelf in admin by assigning premium products. Confirm MOQ and delivery on WhatsApp.",
+  },
 };
 
 export function categorySeoForSlug(slug: string): CategorySeoEntry | undefined {

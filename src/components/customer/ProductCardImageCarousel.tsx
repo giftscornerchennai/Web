@@ -1,12 +1,20 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProductCardImageSlide } from "@/types/catalog";
 import { ProductImage } from "@/components/customer/ProductImage";
 import { cn } from "@/lib/cn";
 
 const SWIPE_THRESHOLD_PX = 48;
 const SWIPE_MAX_VERTICAL_PX = 72;
+const CLICK_MOVE_TOLERANCE_PX = 10;
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+const WHEEL_COOLDOWN_MS = 450;
+
+function isFinePointerDevice() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia(FINE_POINTER_QUERY).matches;
+}
 
 type ProductCardImageCarouselProps = {
   slides: ProductCardImageSlide[];
@@ -24,6 +32,8 @@ export function ProductCardImageCarousel({
   const [index, setIndex] = useState(0);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
+  const wheelRegionRef = useRef<HTMLDivElement>(null);
+  const wheelCooldown = useRef(false);
 
   const slideCount = slides.length;
   const canSwipe = slideCount > 1;
@@ -34,6 +44,14 @@ export function ProductCardImageCarousel({
     },
     [slideCount],
   );
+
+  const goToNext = useCallback(() => {
+    setIndex((current) => (current + 1) % slideCount);
+  }, [slideCount]);
+
+  const goToPrev = useCallback(() => {
+    setIndex((current) => (current - 1 + slideCount) % slideCount);
+  }, [slideCount]);
 
   const onPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
@@ -63,6 +81,13 @@ export function ProductCardImageCarousel({
       } else if (dx >= SWIPE_THRESHOLD_PX) {
         swiped.current = true;
         goTo(index - 1);
+      } else if (
+        isFinePointerDevice() &&
+        Math.abs(dx) <= CLICK_MOVE_TOLERANCE_PX &&
+        dy <= CLICK_MOVE_TOLERANCE_PX
+      ) {
+        swiped.current = true;
+        goToNext();
       }
 
       try {
@@ -71,12 +96,34 @@ export function ProductCardImageCarousel({
         /* capture may already be released */
       }
     },
-    [canSwipe, goTo, index],
+    [canSwipe, goTo, goToNext, index],
   );
 
   const onPointerCancel = useCallback(() => {
     pointerStart.current = null;
   }, []);
+
+  useEffect(() => {
+    const region = wheelRegionRef.current;
+    if (!region || !canSwipe) return;
+
+    const onWheel = (event: WheelEvent) => {
+      if (!isFinePointerDevice()) return;
+      if (Math.abs(event.deltaX) < Math.abs(event.deltaY)) return;
+      if (Math.abs(event.deltaX) < 4) return;
+      event.preventDefault();
+      if (wheelCooldown.current) return;
+      wheelCooldown.current = true;
+      if (event.deltaX > 0) goToNext();
+      else goToPrev();
+      window.setTimeout(() => {
+        wheelCooldown.current = false;
+      }, WHEEL_COOLDOWN_MS);
+    };
+
+    region.addEventListener("wheel", onWheel, { passive: false });
+    return () => region.removeEventListener("wheel", onWheel);
+  }, [canSwipe, goToNext, goToPrev]);
 
   if (slideCount === 0) {
     return (
@@ -106,10 +153,15 @@ export function ProductCardImageCarousel({
       aria-label={`${productName} photos`}
     >
       <div
-        className="h-full w-full overflow-hidden"
+        ref={wheelRegionRef}
+        className={cn(
+          "h-full w-full overflow-hidden",
+          "[@media(hover:hover)_and_(pointer:fine)]:cursor-pointer",
+        )}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
+        title="Click or swipe to see more photos"
         onClickCapture={(e) => {
           if (swiped.current) {
             e.preventDefault();

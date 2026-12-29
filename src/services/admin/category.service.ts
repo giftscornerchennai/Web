@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import { requireAdminSession } from "@/lib/auth/admin";
+import { allMenuNavItems, menuNavDisplayOrder } from "@/config/shop-nav";
 import { slugSchema, slugifyName } from "@/lib/validation/slug";
 import {
   countProductsInCategory,
@@ -66,6 +67,31 @@ export async function adminUpsertCategory(
     return updateCategory(supabase, id, row);
   }
   return insertCategory(supabase, row);
+}
+
+/** Create DB rows for storefront header menu slugs that do not exist yet (idempotent). */
+export async function adminSeedMenuCategories(): Promise<{ created: number; skipped: number }> {
+  const existing = await adminListCategories();
+  const existingSlugs = new Set(existing.map((c) => c.slug));
+  let created = 0;
+  let skipped = 0;
+
+  for (const item of allMenuNavItems()) {
+    if (existingSlugs.has(item.slug)) {
+      skipped += 1;
+      continue;
+    }
+    await adminUpsertCategory({
+      name: item.label,
+      slug: item.slug,
+      displayOrder: menuNavDisplayOrder[item.slug] ?? 0,
+      isActive: true,
+    });
+    existingSlugs.add(item.slug);
+    created += 1;
+  }
+
+  return { created, skipped };
 }
 
 export async function adminDeleteCategory(id: string): Promise<void> {

@@ -33,6 +33,20 @@ export const plannedCollectionSeoBySlug: Record<string, CollectionSeoEntry> = {
     introFallback:
       "House warming combo sets for griha pravesh celebrations—customised return gifts with clear MOQs. Chennai team; Tamil Nadu delivery on enquiry.",
   },
+  "return-gifts-under-199": {
+    metaTitle: "Return gifts under ₹199",
+    metaDescription:
+      "Return gifts under ₹199 per piece in Chennai—value favours for weddings, birthdays, and bulk events. MOQ-friendly pricing; Tamil Nadu delivery on enquiry.",
+    introFallback:
+      "Curated picks under ₹199 per piece for medium-sized guest lists. Chennai-based team; WhatsApp support across Tamil Nadu.",
+  },
+  "return-gifts-200-and-above": {
+    metaTitle: "Return gifts ₹200 and above",
+    metaDescription:
+      "Premium return gifts from ₹200 per piece in Chennai—wedding, corporate, and celebration favours with customisation. Bulk MOQ tiers across Tamil Nadu.",
+    introFallback:
+      "Higher-value return gifts and combo sets from ₹200 upward—ideal when you want a richer favour. Enquire for bulk pricing and delivery in Tamil Nadu.",
+  },
 };
 
 export function collectionSeoForSlug(slug: string): CollectionSeoEntry | undefined {

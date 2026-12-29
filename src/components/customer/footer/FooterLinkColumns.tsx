@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Category } from "@/types/catalog";
 import {
   FOOTER_CATEGORY_PREVIEW_LIMIT,
+  footerComboLinks,
   footerCompanyLinks,
   footerOccasionLinks,
 } from "@/config/footer";
@@ -11,24 +12,31 @@ const linkClass = "text-brand-text-muted hover:text-brand-primary";
 
 export function FooterOccasionColumn() {
   return (
-    <div>
-      <p className="text-sm font-semibold text-brand-text">Shop by occasion</p>
-      <ul className="mt-3 space-y-2 text-sm">
-        {footerOccasionLinks.map((item) => (
-          <li key={item.label}>
-            {item.comingSoon || !item.href ? (
-              <span className="text-brand-text-muted" title="Coming soon">
-                {item.label}
-                <span className="sr-only"> (coming soon)</span>
-              </span>
-            ) : (
+    <div className="space-y-8">
+      <div>
+        <p className="text-sm font-semibold text-brand-text">Shop by occasion</p>
+        <ul className="mt-3 space-y-2 text-sm">
+          {footerOccasionLinks.map((item) => (
+            <li key={item.href}>
               <Link href={item.href} className={linkClass}>
                 {item.label}
               </Link>
-            )}
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="text-sm font-semibold text-brand-text">Combos</p>
+        <ul className="mt-3 space-y-2 text-sm">
+          {footerComboLinks.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} className={linkClass}>
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

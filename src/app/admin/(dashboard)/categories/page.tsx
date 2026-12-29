@@ -16,7 +16,7 @@ export default async function AdminCategoriesPage() {
       <SectionHeading
         as="h1"
         title="Categories"
-        description="Wedding, birthday, baby shower, pooja, festivals, and more."
+        description="Shop by occasion and Combos match the storefront header; Materials are product types (steel, brass, bottles). Create menu rows, then assign products on each product edit screen."
         className="mb-8"
       />
       {error ? (

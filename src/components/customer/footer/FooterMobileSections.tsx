@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Category } from "@/types/catalog";
 import {
+  footerComboLinks,
   footerCompanyLinks,
   footerLocationChip,
   footerOccasionLinks,
@@ -56,20 +57,25 @@ export function FooterMobileSections({ categories }: FooterMobileSectionsProps) 
   return (
     <div className="lg:hidden">
       <div className="rounded-xl border border-brand-border bg-brand-card px-4">
-        <Accordion title="Browse by occasion">
+        <Accordion title="Shop by occasion">
           <ul className="space-y-2 text-sm">
             {footerOccasionLinks.map((item) => (
-              <li key={item.label}>
-                {item.comingSoon || !item.href ? (
-                  <span className="text-brand-text-muted">
-                    {item.label}
-                    <span className="sr-only"> (coming soon)</span>
-                  </span>
-                ) : (
-                  <Link href={item.href} className={linkClass}>
-                    {item.label}
-                  </Link>
-                )}
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Accordion>
+
+        <Accordion title="Combos">
+          <ul className="space-y-2 text-sm">
+            {footerComboLinks.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>

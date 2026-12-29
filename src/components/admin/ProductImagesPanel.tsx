@@ -15,8 +15,16 @@ import {
   type ActionState,
 } from "@/app/admin/actions/images";
 import type { ProductImageRow } from "@/types/database";
+import { cn } from "@/lib/cn";
 
 const initial: ActionState = {};
+
+const downloadLinkClass = cn(
+  "inline-flex items-center justify-center rounded-lg font-medium shadow-brand-soft transition-colors",
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
+  "bg-brand-card text-brand-text border border-brand-border hover:bg-brand-muted",
+  "px-3 py-1.5 text-sm",
+);
 
 type ProductImagesPanelProps = {
   productId: string;
@@ -250,20 +258,33 @@ function ImageMetaForm({
           {pending ? "Saving…" : "Save"}
         </Button>
       </form>
-      <form
-        action={delAction}
-        onSubmit={(e) => {
-          if (!confirm("Remove this image?")) e.preventDefault();
-        }}
-      >
-        <input type="hidden" name="id" value={img.id} />
-        <input type="hidden" name="productId" value={productId} />
-        <input type="hidden" name="productSlug" value={productSlug} />
-        <Button type="submit" size="sm" variant="ghost" disabled={delPending}>
-          Remove
-        </Button>
-        {delState.error ? <p className="text-xs text-red-700">{delState.error}</p> : null}
-      </form>
+      <div className="flex flex-wrap items-center gap-2">
+        {img.image_url ? (
+          <a
+            href={`/api/product-images/${img.id}/download`}
+            download
+            className={downloadLinkClass}
+            aria-label={`Download image for ${productSlug}`}
+          >
+            Download
+          </a>
+        ) : null}
+        <form
+          action={delAction}
+          className="inline"
+          onSubmit={(e) => {
+            if (!confirm("Remove this image?")) e.preventDefault();
+          }}
+        >
+          <input type="hidden" name="id" value={img.id} />
+          <input type="hidden" name="productId" value={productId} />
+          <input type="hidden" name="productSlug" value={productSlug} />
+          <Button type="submit" size="sm" variant="ghost" disabled={delPending}>
+            Remove
+          </Button>
+          {delState.error ? <p className="text-xs text-red-700">{delState.error}</p> : null}
+        </form>
+      </div>
     </div>
   );
 }

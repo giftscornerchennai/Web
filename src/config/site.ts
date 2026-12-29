@@ -36,7 +36,6 @@ export const siteConfig = {
     { href: "/shop", label: allProductsLabel },
     { href: "/categories", label: "Categories" },
     { href: "/about", label: "About" },
-    { href: "/contact", label: "Contact" },
   ] as const,
   adminNav: [
     { href: "/", label: "Dashboard" },

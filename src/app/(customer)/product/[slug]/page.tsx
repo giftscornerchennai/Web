@@ -77,6 +77,8 @@ export default async function ProductDetailRoute({ params }: PageProps) {
     images: (product.images ?? []).map((i) => i.imageUrl),
     sku: product.sku,
     availabilityStatus: product.availabilityStatus,
+    minimumOrderQuantity: product.minimumOrderQuantity,
+    pricingTiers: product.pricingTiers ?? [],
   });
 
   return (
